@@ -916,7 +916,7 @@ Here are the Acceptance Tests:
 6. A clinic's receptionist can login with SSO (Google, Apple) and update wait time. They get an email alert every 30 minutes to sign in and update. 
 
 #### Example Output
-![ClinicWait prototype](clinicwait_prototype.png)
+![ClinicWait prototype](images/clinicwait_prototype.png)
 
 ## Discernment for User Experience
 Design and user experience becomes the differentiator.
