@@ -989,5 +989,96 @@ AI use is transparent, ethical and accountable.
 
 Engineering best practices have never been more important: tests, observability, feature flags.
 
+Deploy, share with 3 real users, make one iteration based on feedback.
 
+Builder's job is not to defend the software, it is to serve the user.
+
+## Claude Platform & Model Foundations
+Responses vary. Outputs are produced using probability, as opposed to retrieved from a fixed db. 
+
+Claude writes with consistent fluency, regardless of whether the answer is correct.
+
+Context has a limit, instructions followed at the start of a 2 hour session can lose force by the end.
+
+Recent events, current regulations, up to date market data: sources must be connected for accuracy as limited to training data.
+
+Skills set up to run the same procedure reduces output variance but does not eliminate it.
+
+- Chat (one off Qs, tasks, work starts and ends in that session)
+- Projects (standing instructions - what to do across every convo in this space, knowledge base - uploaded docs, convo history - isolated to the project space).
+- Artifacts (output is a deliverable, v a reply) - draft docs, data tables, formatted reports, code.
+- Research (deep multi source synthesis)
+
+Is a project worth building, if yes to 2 or more:
+
+1. does the task recur
+2. is the background context the same across sessions
+3. is the output format consistent
+
+Skills: consistent procedures.
+Memory: continuity across sessions.
+
+Skills live at the account level (not project).
+
+Skills require a trust evaluation: give Claude access to different systems during the session.
+
+Memory retains work relevant facts across sessions, removing 
+
+Memory is most useful when actively curated. 
+- review stored memories periodically
+- delete or update
+- keep stored mems on info that recurs across sessions
+
+### Haiku, Sonnet, Opus
+Matching model to task avoids over engineering routine work and under resourcing high stakes analysis.
+
+#### Haiku
+Fastest and most efficient. 
+Handles structured tasks well: 
+classification, extraction, formatting, straightforward summarization, and high-volume routine work.
+
++ cost of an imperfect output is low.
+
+#### Sonnet
+Balanced tier. 
+full range of professional tasks with strong quality across task types: drafting, synthesis, analysis, research assistance, and document review.
+
+If quality is falling short for complex tasks, consider an upgrade to Opus.
+
+#### Opus
+Use it for tasks that require nuanced judgment, complex multi-step reasoning, ambiguous inputs that require interpretation, or any work where quality outranks speed.
+
+Client facing deliverables: Opus.
+
+As of June 2026 the shipped model family includes a fourth tier above Opus (Claude Fable 5, GA 2026-06-09).
+
+### Context Limit
+As it fills toward the limit, claude.ai automatically summarizes earlier messages to make room, and the full history remains available for reference.
+
+### Usage Limits
+A short rolling session window, plus weekly limits on paid plans that apply across models (with a separate weekly pool for the highest model tier).
+
+### Model Selection
+#### Task 
+A strategy consultant is drafting a 15-page board analysis from four uploaded reports, requiring nuanced interpretation of ambiguous signals.
+
+#### Model & Why
+Opus. Can understand nuance and handle ambiguity better than other models. Depth of reasoning at the cost of speed, for a one off client deliverable - the trade off is worth it.
+
+
+#### Choosing a Model
+https://academy.claude.com/tutorials/choosing-the-right-claude-model 
+
+For complex work and everyday tasks.
+
+Opus is the strongest daily driver for complex coding and knowledge work.
+
+Excels at:
+
+- Building production-ready code
+- Complex analyses that require strong judgment
+
+Effort: effort is a signal of how hard you want that model to work. Raise it, and Claude thinks longer, makes more tool calls, and checks more of its work before answering.
+
+## Claude Platform 101
 
