@@ -1067,7 +1067,7 @@ Opus. Can understand nuance and handle ambiguity better than other models. Depth
 
 
 #### Choosing a Model
-https://academy.claude.com/tutorials/choosing-the-right-claude-model 
+[Choosing the right claude model](https://academy.claude.com/tutorials/choosing-the-right-claude-model)
 
 For complex work and everyday tasks.
 
