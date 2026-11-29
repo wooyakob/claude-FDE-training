@@ -1182,12 +1182,11 @@ At 1M tokens, the cost difference is significant and why it is clearly important
 
 Roughly how many times would you have to ask this question to hit 1m tokens?
 
-│   Model    │ Tokens per request (43 in + output) │ Requests to reach 1M tokens │
-├────────────┼─────────────────────────────────────┼─────────────────────────────┤
-│ Haiku 5.5  │ 330                                 │ ~3,000                      │
-├────────────┼─────────────────────────────────────┼─────────────────────────────┤
-│ Sonnet 5.5 │ 409                                 │ ~2,450
-│ Opus 5.5   │ 393                                 │ ~2,550
+| Model      | Tokens per request (43 in + output) | Requests to reach 1M tokens |
+|------------|-------------------------------------|-----------------------------|
+| Haiku 5.5  | 330                                 | ~3,000                      |
+| Sonnet 5.5 | 409                                 | ~2,450                      |
+| Opus 5.5   | 393                                 | ~2,550                      |
 
 If this were a careers website with a UI and button: "Explain what an FDE does"
 It would need to be hit around 2450+ times to reach 1M tokens (input/output).
@@ -1201,3 +1200,4 @@ Example:
 - Client updates get drafted with Sonnet.
 - Only RFP responses reach for Opus.
 
+### Agent Loop
