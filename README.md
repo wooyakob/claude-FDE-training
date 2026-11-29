@@ -1081,4 +1081,33 @@ Excels at:
 Effort: effort is a signal of how hard you want that model to work. Raise it, and Claude thinks longer, makes more tool calls, and checks more of its work before answering.
 
 ## Claude Platform 101
+REST API, SDK, CLI and Console (keys, usage, deploy managed agents, test prompts);
+
+- Primitives (API building blocks, pieces you call)
+- Infra (managed agents, queues, memory, prompt caching, observability)
+- Controls (dashboards, evals, dials once live)
+
+Build with primitvies, scale on infra, run with controls.
+
+Claude Platform -> Claude is part of your product.
+
+Send structured requests from your code and get structured responses back and control every detail: model, token spend, available tools, system instructions.
+
+Primitives:
+Messages API, tool use, files, web search, code execution, MCP servers, and skills.
+
+Infrastructure:
+Managed agents, retries, queues, observability.
+
+Controls:
+Dashboards and evals.
+
+Claude Platform is API level access to Claude's models, tools and infra.
+
+A single messages.create call gives you full control over the model, response length, system prompt and user input.
+
+### Make API Call
+
+jake.wood@FX6WCCP737 api % node code-review.ts
+The function is named `add` and presumably intended to sum two values, but it uses the subtraction operator instead of addition — a clear bug (`a - b` should be `a + b`). Beyond that logic error, there's no input validation or type checking, so passing non-numeric arguments will produce unexpected results (e.g., string concatenation or NaN). Consider adding JSDoc comments to clarify expected parameter types and return value, and add unit tests to catch regressions like this one.
 
