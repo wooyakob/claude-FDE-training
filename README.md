@@ -1108,15 +1108,20 @@ A single messages.create call gives you full control over the model, response le
 
 ### Make API Call
 
+```text
 jake.wood@FX6WCCP737 api % node code-review.ts
 The function is named `add` and presumably intended to sum two values, but it uses the subtraction operator instead of addition — a clear bug (`a - b` should be `a + b`). Beyond that logic error, there's no input validation or type checking, so passing non-numeric arguments will produce unexpected results (e.g., string concatenation or NaN). Consider adding JSDoc comments to clarify expected parameter types and return value, and add unit tests to catch regressions like this one.
+```
 
 ### Choosing Models
 If you default to the smartest model, you'll be upset about your API bill...
 
 ### Model Eval
+```bash
 jake.wood@FX6WCCP737 api % node model-eval.ts
+```
 
+```text
 === claude-haiku-5-5 (2814 ms, stop: end_turn) ===
 {
   input_tokens: 43,
@@ -1130,7 +1135,9 @@ jake.wood@FX6WCCP737 api % node model-eval.ts
   speed: 'standard'
 }
 A Forward Deployed Engineer (FDE) is a software engineer who works directly with customers on-site or embedded in their environment, translating complex business problems into working technical solutions. Rather than building only for a generic product roadmap, they gather requirements in the field, customize and integrate software into the customer's systems, debug issues in real production contexts, and feed what they learn back to the core product team. The three most important skills are: (1) strong software engineering fundamentals, so they can write production-quality code, integrate APIs and data systems, and debug under pressure; (2) customer-facing communication and empathy, so they can understand unstated needs, explain technical tradeoffs to non-technical stakeholders, and build trust; and (3) problem-solving with ownership and adaptability, so they can navigate ambiguity, prioritize quickly, and deliver measurable outcomes even when requirements shift.
+```
 
+```text
 === claude-sonnet-5-5 (3643 ms, stop: end_turn) ===
 {
   input_tokens: 43,
@@ -1144,7 +1151,9 @@ A Forward Deployed Engineer (FDE) is a software engineer who works directly with
   speed: 'standard'
 }
 A Forward Deployed Engineer (FDE) is a hybrid software engineer and customer-facing technical specialist who embeds directly with customers, often on-site or in close daily collaboration, to deploy, configure, and customize a company's product so it solves real, messy problems in the customer's environment. Rather than building generalized features for a roadmap, FDEs integrate with customer data and systems, build custom workflows or prototypes, troubleshoot production issues, and relay field insights back to the core product and engineering teams. The three most important skills are: **(1) strong, versatile engineering ability**, meaning they can quickly write production-quality code, work across the stack, and wrangle unfamiliar data and systems; **(2) clear communication and customer empathy**, so they can uncover the real underlying problem, manage expectations, and explain technical tradeoffs to both executives and end users; and **(3) ownership and pragmatic problem-solving under ambiguity**, which means taking responsibility for outcomes, making sound judgment calls with incomplete information, and delivering working solutions quickly rather than waiting for perfect specifications.
+```
 
+```text
 === claude-opus-5-5 (4181 ms, stop: end_turn) ===
 {
   input_tokens: 43,
@@ -1158,6 +1167,7 @@ A Forward Deployed Engineer (FDE) is a hybrid software engineer and customer-fac
   speed: 'standard'
 }
 A Forward Deployed Engineer (FDE) is a software engineer who works directly with customers, often embedded on-site or closely alongside their teams, to deploy, customize, and integrate a company's product so it solves the customer's real-world problems. The role was popularized by Palantir and is now common at AI and enterprise software companies. FDEs sit at the intersection of engineering, consulting, and product: they write production code, build data pipelines and integrations, prototype solutions to messy, ambiguous problems, and feed what they learn in the field back to the core product team. The three most important skills are **strong, versatile technical ability**, since they must quickly build and debug across unfamiliar codebases, data systems, and infrastructure with little support; **customer-facing communication**, the ability to translate between technical and non-technical stakeholders, earn trust, and manage expectations; and **problem framing under ambiguity**, the judgment to work out what the customer actually needs (which often differs from what they ask for) and to prioritize pragmatic solutions that deliver real value.
+```
 
 Opus is the only model that used thinking tokens: output_tokens_details: { thinking_tokens: 10 }.
 
