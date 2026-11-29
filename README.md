@@ -1111,3 +1111,93 @@ A single messages.create call gives you full control over the model, response le
 jake.wood@FX6WCCP737 api % node code-review.ts
 The function is named `add` and presumably intended to sum two values, but it uses the subtraction operator instead of addition — a clear bug (`a - b` should be `a + b`). Beyond that logic error, there's no input validation or type checking, so passing non-numeric arguments will produce unexpected results (e.g., string concatenation or NaN). Consider adding JSDoc comments to clarify expected parameter types and return value, and add unit tests to catch regressions like this one.
 
+### Choosing Models
+If you default to the smartest model, you'll be upset about your API bill...
+
+### Model Eval
+jake.wood@FX6WCCP737 api % node model-eval.ts
+
+=== claude-haiku-5-5 (2814 ms, stop: end_turn) ===
+{
+  input_tokens: 43,
+  cache_creation_input_tokens: 0,
+  cache_read_input_tokens: 0,
+  cache_creation: { ephemeral_5m_input_tokens: 0, ephemeral_1h_input_tokens: 0 },
+  output_tokens: 287,
+  output_tokens_details: { thinking_tokens: 0 },
+  service_tier: 'standard',
+  inference_geo: 'global',
+  speed: 'standard'
+}
+A Forward Deployed Engineer (FDE) is a software engineer who works directly with customers on-site or embedded in their environment, translating complex business problems into working technical solutions. Rather than building only for a generic product roadmap, they gather requirements in the field, customize and integrate software into the customer's systems, debug issues in real production contexts, and feed what they learn back to the core product team. The three most important skills are: (1) strong software engineering fundamentals, so they can write production-quality code, integrate APIs and data systems, and debug under pressure; (2) customer-facing communication and empathy, so they can understand unstated needs, explain technical tradeoffs to non-technical stakeholders, and build trust; and (3) problem-solving with ownership and adaptability, so they can navigate ambiguity, prioritize quickly, and deliver measurable outcomes even when requirements shift.
+
+=== claude-sonnet-5-5 (3643 ms, stop: end_turn) ===
+{
+  input_tokens: 43,
+  cache_creation_input_tokens: 0,
+  cache_read_input_tokens: 0,
+  cache_creation: { ephemeral_5m_input_tokens: 0, ephemeral_1h_input_tokens: 0 },
+  output_tokens: 366,
+  output_tokens_details: { thinking_tokens: 0 },
+  service_tier: 'standard',
+  inference_geo: 'global',
+  speed: 'standard'
+}
+A Forward Deployed Engineer (FDE) is a hybrid software engineer and customer-facing technical specialist who embeds directly with customers, often on-site or in close daily collaboration, to deploy, configure, and customize a company's product so it solves real, messy problems in the customer's environment. Rather than building generalized features for a roadmap, FDEs integrate with customer data and systems, build custom workflows or prototypes, troubleshoot production issues, and relay field insights back to the core product and engineering teams. The three most important skills are: **(1) strong, versatile engineering ability**, meaning they can quickly write production-quality code, work across the stack, and wrangle unfamiliar data and systems; **(2) clear communication and customer empathy**, so they can uncover the real underlying problem, manage expectations, and explain technical tradeoffs to both executives and end users; and **(3) ownership and pragmatic problem-solving under ambiguity**, which means taking responsibility for outcomes, making sound judgment calls with incomplete information, and delivering working solutions quickly rather than waiting for perfect specifications.
+
+=== claude-opus-5-5 (4181 ms, stop: end_turn) ===
+{
+  input_tokens: 43,
+  cache_creation_input_tokens: 0,
+  cache_read_input_tokens: 0,
+  cache_creation: { ephemeral_5m_input_tokens: 0, ephemeral_1h_input_tokens: 0 },
+  output_tokens: 350,
+  output_tokens_details: { thinking_tokens: 10 }, 
+  service_tier: 'standard',
+  inference_geo: 'global',
+  speed: 'standard'
+}
+A Forward Deployed Engineer (FDE) is a software engineer who works directly with customers, often embedded on-site or closely alongside their teams, to deploy, customize, and integrate a company's product so it solves the customer's real-world problems. The role was popularized by Palantir and is now common at AI and enterprise software companies. FDEs sit at the intersection of engineering, consulting, and product: they write production code, build data pipelines and integrations, prototype solutions to messy, ambiguous problems, and feed what they learn in the field back to the core product team. The three most important skills are **strong, versatile technical ability**, since they must quickly build and debug across unfamiliar codebases, data systems, and infrastructure with little support; **customer-facing communication**, the ability to translate between technical and non-technical stakeholders, earn trust, and manage expectations; and **problem framing under ambiguity**, the judgment to work out what the customer actually needs (which often differs from what they ask for) and to prioritize pragmatic solutions that deliver real value.
+
+Opus is the only model that used thinking tokens: output_tokens_details: { thinking_tokens: 10 }.
+
+Claude Model Rates:
+- Claude Haiku 5.5 (claude-haiku-5-5): $0.10 input / $0.50 output ($0.01 cached input)
+- Claude Sonnet 5.5 (claude-sonnet-5-5): $2.00 input / $10.00 output ($0.10 cached input)
+- Claude Opus 5.5 (claude-opus-5-5): $4.00 input / $20.00 output ($0.20 cached input)
+
+Cost per request (rates are per 1M tokens; `tokens × rate ÷ 1,000,000`; no cached tokens in this run):
+
+| Model | Input (43 tok) | Output | Total per request | × 1M requests |
+|---|---|---|---|---|
+| Haiku 5.5 | $0.0000043 | 287 tok → $0.0001435 | **$0.000148** | $148 |
+| Sonnet 5.5 | $0.000086 | 366 tok → $0.00366 | **$0.003746** | $3,746 |
+| Opus 5.5 | $0.000172 | 350 tok → $0.00700 | **$0.007172** | $7,172 |
+
+- Opus ≈ 48× Haiku per request; Sonnet ≈ 25× Haiku; Opus ≈ 1.9× Sonnet.
+- Output tokens dominate: input was only 43 tokens, so output is >95% of each bill.
+- Opus's 10 thinking tokens are already inside its `output_tokens: 350`, billed at the output rate.
+
+At 1M tokens, the cost difference is significant and why it is clearly important to run evals and right size a model for tasks. In this scenario, Haiku's response to a simple question on what is an FDE and 3 required skills is answered sufficiently. 
+
+Roughly how many times would you have to ask this question to hit 1m tokens?
+
+│   Model    │ Tokens per request (43 in + output) │ Requests to reach 1M tokens │
+├────────────┼─────────────────────────────────────┼─────────────────────────────┤
+│ Haiku 5.5  │ 330                                 │ ~3,000                      │
+├────────────┼─────────────────────────────────────┼─────────────────────────────┤
+│ Sonnet 5.5 │ 409                                 │ ~2,450
+│ Opus 5.5   │ 393                                 │ ~2,550
+
+If this were a careers website with a UI and button: "Explain what an FDE does"
+It would need to be hit around 2450+ times to reach 1M tokens (input/output).
+
+##### The right model is the cheapest one whose output you'd actually ship.
+For a definition, Haiku is plenty.
+
+In a prod app, you'd route different kinds of work to different models inside the same endpoint.
+Example:
+- Every incoming file gets classified with Haiku.
+- Client updates get drafted with Sonnet.
+- Only RFP responses reach for Opus.
+
