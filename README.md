@@ -1355,7 +1355,420 @@ Given the surprising dip toward snow showers, you might want to double-check the
 ```
 
 ### What is thinking...
+Extended Thinking, when Enabled: Claude can generate internal reasoning tokens, chain of thought, before delivering an answer.
+Opus - Thinking is adaptive, Claude decides. Effort parameter will change how often models think.
+Helps with math, multi step logic, reg analysis, code debugging.
+Anything with trade offs, comparing options.
+Adds latency and cost - has to be worth it.
+Reasoning is visible.
+
+Opus 5, the thinking text stays hidden unless your request's thinking setting includes "display": "summarized".
+When enabled, a summary of Claude's reasoning comes back in the response alongside the final text.
+
+To control how much Claude thinks, use the effort parameter: output_config: low, medium, high (default), xhigh, max.
+
+```text
+jake.wood@FX6WCCP737 api % node thinking.ts
+
+===== turn 1 (stop_reason: tool_use) =====
+[text]
+I'll pull current conditions for San Francisco and a few classic road-trip destinations within reasonable driving distance.
+
+[tool_use] get_weather({"city":"San Francisco"}) -> Weather in San Francisco: 58F, foggy, wind 15mph
+[tool_use] get_weather({"city":"Monterey"}) -> Weather in Monterey: 61F, overcast, clearing by afternoon
+[tool_use] get_weather({"city":"Napa"}) -> Weather in Napa: 78F, sunny
+[tool_use] get_weather({"city":"Lake Tahoe"}) -> Weather in Lake Tahoe: 70F, clear
+[tool_use] get_weather({"city":"Yosemite Valley"}) -> Weather in Yosemite Valley: 70F, clear
+[usage: 436 in / 289 out]
+
+===== turn 2 (stop_reason: end_turn) =====
+[thinking]
+I'm weighing two stops for the trip and comparing drive times from San Francisco: Napa is about 1.5 hours, Monterey about 2, Tahoe 3.5 to 4, and Yosemite about 4. Pairing Napa with Tahoe looks best, since that forms a northern loop that totals roughly 8 hours of driving.
+
+I'm comparing the alternative of Monterey and Yosemite, which totals about 10 hours of driving. Pairing Napa with Monterey is short, but Monterey's overcast weather and the backtracking through San Francisco in opposite directions count against it, so I'm settling on Napa and Tahoe as the primary plan.
 
 
+[text]
+## Current conditions
 
+| Place | Weather | Drive from SF |
+|---|---|---|
+| San Francisco | 58°F, foggy, wind 15mph | — |
+| Napa | 78°F, sunny | ~1h 15m |
+| Monterey | 61°F, overcast, clearing PM | ~2h |
+| Lake Tahoe | 70°F, clear | ~3h 30m |
+| Yosemite Valley | 70°F, clear | ~4h |
+
+## Recommended: Napa → Lake Tahoe
+
+**Why this one wins:** Napa is the single best weather reading on the board and the shortest hop out of the fog — you're in sun within an hour. Tahoe at 70°F and clear is the strongest far-destination weather, and critically, Napa and Tahoe sit roughly along the same northeast arc, so the middle leg is only about 3 hours rather than a backtrack.
+
+- **Leg 1 — SF → Napa (~1h 15m).** Leave mid-morning; you'll drive out of the 58°F fog into 78°F sun. Short enough that it's a half-day stop, not a travel day.
+- **Leg 2 — Napa → Tahoe (~3h).** Via Vacaville and I-80. Do this in the afternoon so you arrive before dark.
+- **Leg 3 — Tahoe → SF (~3h 30m).** Straight shot back on I-80.
+
+**Total driving: ~8 hours**, nicely unbalanced in your favor — the longest single leg is the return, when you don't care about arrival timing.
+
+## Alternative: Monterey → Yosemite
+
+Both read 70°F-ish and clear-ish, but this costs you. Monterey is overcast on arrival (only clearing by afternoon), and the Monterey → Yosemite connector is a ~4h inland slog, putting the total near 10 hours. Worth it only if coastline is non-negotiable — in which case, arrive at Monterey in the afternoon once it's cleared.
+
+## Skip: Napa → Monterey
+
+Tempting on drive time alone, but they're in opposite directions. You'd re-cross San Francisco and its fog in the middle of the trip, and Monterey's 61°F overcast is the weakest weather available today.
+
+**One caution on the Tahoe plan:** the 15mph wind in SF is typical summer marine-layer behavior and won't follow you inland, but check I-80 conditions over Donner Summit before you commit — that pass is the one variable that can turn a 3h 30m return into something much longer.
+
+[usage: 963 in / 1124 out]
+```
+
+### Built in tools
+Server tools
+- web search
+- code execution
+- web fetch
+
+Client tools
+- memory
+- bash
+
+```test
+jake.wood@FX6WCCP737 api % node s
+erver-tools.ts
+
+===== web search (stop_reason: end_turn) =====
+I'll look that up for you.
+[server_tool_use] code_execution — {"code":"import json\nr = await web_search({\"query\": \"Couchbase CEO 2025\"})\nfor x in r[:5]:\n    print(x.get(\"title\"), \"|\", x.get(\"url\"), \"|\", x.get(\"page_age\"))\n    print(x.get(\"content\",\"\")[:600])\n    print(\"---\")\n"}
+[server_tool_use] web_search — {"query":"Couchbase CEO 2025"}
+  [result] Who is the CEO of Couchbase in 2026? BJ Schaknowski's Bio — https://www.clay.com/dossier/couchbase-ceo
+  [result] Couchbase Announces Appointment of BJ Schaknowski as CEO and Amir Jafari as CFO - Couchbase — https://www.couchbase.com/press-releases/couchbase-announces-appointment-of-bj-schaknowski-as-ceo-and-amir-jafari-as-cfo/
+  [result] Couchbase, Inc. — https://en.wikipedia.org/wiki/Couchbase,_Inc.
+  [result] Couchbase appoints BJ Schaknowski as CEO, Amir Jafari as CFO By Investing.com — https://www.investing.com/news/company-news/couchbase-appoints-bj-schaknowski-as-ceo-amir-jafari-as-cfo-93CH-4261425
+  [result] Couchbase appoints BJ Schaknowski as CEO, Amir Jafari as CFO By Investing.com — https://uk.investing.com/news/company-news/couchbase-appoints-bj-schaknowski-as-ceo-amir-jafari-as-cfo-93CH-4283623
+  [result] Couchbase: Governance, Directors and Executives & Committees - MarketScreener — https://www.marketscreener.com/quote/stock/COUCHBASE-125138026/company-governance/
+  [result] Couchbase: Governance, Directors and Executives & Committees - MarketScreener — https://www.marketscreener.com/quote/stock/COUCHBASE-124982790/company-governance/?iSubCodezb=125138026
+  [result] Couchbase: Shareholders Board Members Managers and Company Profile — https://www.marketscreener.com/quote/stock/COUCHBASE-124982790/company/
+  [result] Couchbase (BASE) Executive Compensation: $8,685,250 (FY2025). — https://intel.velarion.ai/comp/BASE
+  [result] Couchbase Appoints BJ Schaknowski as CEO and Amir Jafari as CFO - The AI & Software Report — https://theaisoftwarereport.com/couchbase-appoints-bj-schaknowski-as-ceo-and-amir-jafari-as-cfo/
+[code_execution_tool_result] {"type":"code_execution_tool_result","tool_use_id":"srvtoolu_012k7KZi3krG45RjCem4jPmM","content":{"type":"encrypted_code_execution_result","encrypted_stdout":"Eo4BCioIFhgCIiRhY2Q2YWRjOS05ZWNiLTQ0YzUtOWIxYi0xYmE0ZGM0YjFmOTcSDC6FTwvHbXfuKeQN0BoMCIgVN8ay9yBRxQHMIjCr0XoNGpt6Wu1CAvwFjByVURCVSO01RozB2/cb4
+[server_tool_use] code_execution — {"code":"print(type(r), len(r))\nprint(str(r)[:2000])\n"}
+[code_execution_tool_result] {"type":"code_execution_tool_result","tool_use_id":"srvtoolu_01XBRsrUpKqtRtThmogf3YK6","content":{"type":"code_execution_result","stdout":"<class 'str'> 17798\n[{\"type\": \"web_search_result\", \"title\": \"Who is the CEO of Couchbase in 2026? BJ Schaknowski's Bio\", \"url\": \"https://www.clay.com
+[server_tool_use] code_execution — {"code":"import json\nd = json.loads(r)\nfor x in d[:6]:\n    print(x.get(\"title\"), \"|\", x.get(\"url\"), \"|\", x.get(\"page_age\"))\n    print(x.get(\"content\",\"\")[:700])\n    print(\"---\")\n"}
+[code_execution_tool_result] {"type":"code_execution_tool_result","tool_use_id":"srvtoolu_012CD7AWoS1AXB749DELaiAD","content":{"type":"code_execution_result","stdout":"Who is the CEO of Couchbase in 2026? BJ Schaknowski's Bio | https://www.clay.com/dossier/couchbase-ceo | 808 days ago\nBJ Schaknowski assumed the role of Chief E
+The CEO of Couchbase is **BJ Schaknowski**.
+
+
+Couchbase announced the appointment of BJ Schaknowski as Chief Executive Officer (along with Amir Jafari as Chief Financial Officer) on September 29, 2025, effective immediately.
+ 
+He succeeded Matt Cain, who stepped down as Chair, President, and Chief Executive Officer.
+
+
+Before joining Couchbase, 
+Schaknowski was Chief Executive Officer of symplr from November 2020 to October 2025
+.
+[usage: 29848 in / 665 out]
+
+===== code execution (stop_reason: end_turn) =====
+[server_tool_use] bash_code_execution — {"command":"python3 -c \"\nimport statistics as s\nd=[1,2,3,4,5,6,7,8,9,10]\nprint('n           :', len(d))\nprint('sum         :', sum(d))\nprint('mean        :', s.mean(d))\nprint('pop std     :', s.pstdev(d))\nprint('sample std  :', s.stdev(d))\nprint('pop var     :', s.pvariance(d))\nprint('sample var  :', s.variance(d))\n\""}
+  [stdout] n           : 10
+sum         : 55
+mean        : 5.5
+pop std     : 2.8722813232690143
+sample std  : 3.0276503540974917
+pop var     : 8.25
+sample var  : 9.166666666666666
+
+**Results for [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]**
+
+| Statistic | Value |
+|---|---|
+| Count (n) | 10 |
+| Sum | 55 |
+| **Mean** | **5.5** |
+| **Population std (σ, ÷n)** | **2.8723** |
+| **Sample std (s, ÷n−1)** | **3.0277** |
+| Population variance | 8.25 |
+| Sample variance | 9.1667 |
+
+**Which to use:** if these ten numbers are your entire dataset, report σ = 2.8723. If they're a sample drawn from a larger population, report s = 3.0277 (the default in Excel's `STDEV`, pandas, and R).
+[usage: 6181 in / 522 out]
+```
+
+### Skills
+Folders of instructions, scripts and resources.
+Claude loads dynamically to improve performance on specialized tasks.
+
+SKILL.md
+Teaching Claude how you do something.
+Follows procedure.
+Produces an output in your format.
+
+Skills don't load into context on startup. Only name and description until it is needed.
+
+Skills pair well with code execution.
+
+Tools are what Claude can do, Skills are how you want it done.
+
+Create skills based on the experience building clinicwait:
+
+```text
+jake.wood@FX6WCCP737 api % node use-skills.ts
+
+
+===== prototype-spec-writer (stop_reason: end_turn) =====
+I'll start by reading the relevant skill file.
+[text_editor_code_execution] {"command":"view","path":"/skills/prototype-spec-writer/SKILL.md"}
+[bash_code_execution] {"command":"ls -R /skills/prototype-spec-writer/"}
+[text_editor_code_execution] {"command":"view","path":"/skills/prototype-spec-writer/reference/clinicwait-example.md"}
+I've read the skill and its worked example. Here's the spec, written in that format.
+
+# ShelfCheck: pantry restock spec
+
+Idea: "Food bank volunteers want to see which pantry shelves are running low so they know what to restock before a distribution day."
+
+## 1. Product requirement
+Mobile web app (PWA, no install) for volunteers on their own phones — iOS 15+ and Android 10+ — plus any shared tablet in the pantry. A volunteer opens the link, signs in, and sees a single list of that site's shelves sorted worst-first: **Empty**, **Low**, **Needs check**, **OK**, with the count and when it was last checked. Volunteers also keep the data current: anyone on shift taps a shelf and logs how many units are on it, which flips its status automatically. A volunteer sees the low-shelf list in under 3 taps, and logs a shelf count in under 4.
+
+## 2. Technical spec
+
+- **Stack**
+  - Client: React PWA, installable to home screen, works on a shared tablet in kiosk mode
+  - Auth: Firebase Auth — email magic link (volunteers turn over constantly; no passwords to reset) plus Google SSO for coordinators
+  - Data: Firestore, live listeners + offline persistence (the pantry is usually a basement or back room with bad signal)
+  - Background jobs: Cloud Function nightly marks any shelf not counted in 48h as `needs check`; a second function emails the coordinator a pre-distribution summary the morning before each distribution day
+  - Coordinator tool: same app, extra tab — add/edit shelves, set par levels, set distribution days, see who counted what
+
+- **Flow**
+  - **Volunteer (restocking):** opens app → lands on the shelf list, low and empty pinned to top with a colored chip *and* the word ("Low — 3 of 12 cans"). **0 taps for returning users, 2 for new** (enter email, tap magic link). Tap a shelf → tap a count on a number pad → tap Save → back on the list with the status updated. **3 taps to log.**
+  - **Volunteer (counting during a shift):** taps "Count walk" → steps through every shelf in aisle order, one number pad per shelf, no back-navigation needed.
+  - **Coordinator:** signs in with Google → "Shelves" tab → sets par level and unit per shelf ("12 cans", "20 lbs") → sets the next distribution date. Gets the morning-before email listing every shelf under par.
+
+- **Data**
+  - `sites`: name, address, timezone, nextDistributionDate
+  - `shelves`: siteId, label ("Aisle 2 — Canned Soup"), category, unit, parLevel, lowThreshold (default 50% of par), aisleOrder, active
+  - `counts`: shelfId, siteId, quantity, countedByUid, countedAt  *(append-only — never overwritten, so you can see the trend)*
+  - `shelfState`: shelfId, latestQuantity, status (`ok` | `low` | `empty` | `needs_check`), lastCountedAt  *(denormalized for a one-read list screen)*
+  - `users`: uid, siteId, role (`volunteer` | `coordinator`), displayName
+
+- **Security rule**: any signed-in user may read `shelves` and `shelfState` for their own `siteId` only. Volunteers may create `counts` for their own site but never edit or delete one. Only coordinators may write `shelves`, `sites`, or change anyone's role. `shelfState` is written only by a Cloud Function triggered on new counts, so status can't be faked by hand.
+
+## 3. Acceptance tests
+1. A volunteer on iOS 15+ or Android 10+ opens the app already signed in and sees the shelf list sorted worst-first, with no tap.
+2. A new volunteer signs in with an emailed magic link and reaches the shelf list in 2 taps.
+3. A volunteer logs a count on one shelf in 3 taps, and the status chip changes from OK to Low without a page refresh.
+4. A second volunteer, on a different phone, sees that same shelf flip to Low within 5 seconds.
+5. A volunteer reads every status from the list alone — each row shows a colored chip *and* a word *and* "3 of 12 cans" — with no color-only information.
+6. A coordinator signs in with Google, sets a shelf's par level to 12, and a count of 5 on that shelf shows as Low.
+7. A coordinator sets the next distribution date and receives the under-par summary email the morning before.
+8. A volunteer runs "Count walk" and logs all shelves in one aisle without leaving the flow.
+9. A volunteer cannot open another site's shelves, and cannot edit a count they already saved (verified by attempting both).
+
+## 4. Edge cases
+10. **Older devices:** the app runs on Android 10 Chrome and iOS 15 Safari; no install prompt is required to use it.
+11. **No signal in the back room:** counts queue in IndexedDB and sync when the connection returns; each queued row shows a "Not synced yet" label so the volunteer doesn't recount.
+12. **Notification permission denied:** the coordinator's pre-distribution summary goes by email, which needs no permission; in-app alerts are a bonus, never the only channel.
+13. **Nobody counted for days:** any shelf with no count in 48h shows **Needs check** (gray), not OK — a stale full shelf must never read as stocked. The list header shows "Last full count: 3 days ago."
+14. **Two volunteers count the same shelf at once:** `counts` is append-only and last-write-wins on `shelfState`; if two counts land within 10 minutes and differ by more than 25%, the row shows "Counts disagree — recount" until someone logs a third.
+15. **Big donation drop mid-shift:** any volunteer can log a new, higher count at any time; nothing is locked to a scheduled count window.
+16. **Shelf retired or renamed:** coordinators set `active: false` rather than deleting, so past counts and the trend survive.
+17. **Shared tablet left signed in:** the kiosk session is read-plus-count only, scoped to one site, and cannot reach the coordinator tab.
+
+## 5. Success metric
+A volunteer identifies what needs restocking in under 3 taps and logs a shelf count in under 4; and at least 80% of active shelves have a count less than 48 hours old on the morning of a distribution day.
+
+## Assumptions
+- One food bank site per prototype; `siteId` is in the data model from day one so a second site is a config change, not a rewrite.
+- Volunteers count by eye in whole units (cans, boxes, lbs) — no barcode scanning or scale integration, which would need hardware the prototype can't assume.
+- iOS 15 / Android 10 rather than current-only, because volunteers use their own, often older, phones.
+- "Running low" is a per-shelf par level set by the coordinator, defaulting to Low at 50% of par and Empty at zero, since what counts as low differs by item.
+[usage: 15216 in / 2979 out]
+
+===== spec-reviewer (stop_reason: end_turn) =====
+I'll read the spec-reviewer skill first, then apply it.
+[text_editor_code_execution] {"command":"view","path":"/skills/spec-reviewer/SKILL.md"}
+[bash_code_execution] {"command":"ls -R /skills/spec-reviewer/ 2>/dev/null"}
+# Spec Review: Clinic Wait Times App
+
+**Verdict: Fix first.**
+
+## Fix in the spec
+
+1. **Wait times have no source.** Patients read real-time wait times, but no actor in the spec creates or updates them — add a clinic staff role with a tool to set and update wait times, or the core feature has no data.
+
+2. **"Android 15+" excludes much of your target population.** Community health clinic patients disproportionately use older and budget devices — drop the minimum to Android 10+ (and name a minimum iOS version, e.g. iOS 15+, which the spec currently omits).
+
+3. **No fallback for denied location permission.** "Find the nearest clinic" assumes GPS access — add a ZIP code or address search path for when location is denied or unavailable.
+
+4. **No fallback for stale or missing wait times.** If a clinic hasn't updated in hours or the clinic is offline, the app will show a wrong number as if it were live — display a "last updated X min ago" timestamp and hide or grey out wait times older than a set threshold (e.g. 60 min).
+
+5. **No path for poor connectivity.** Patients often check wait times en route on weak mobile data — define cached last-known values plus a visible offline/retry state.
+
+6. **No fallback for sign-in failure.** Google and Apple are the only entry points — add at least an email fallback and an error path, or a failed OAuth call locks a patient out entirely.
+
+7. **Test 2 is untestable.** "Find their clinic easily" has no pass/fail — rewrite as "A patient with location enabled sees the 3 nearest clinics, sorted by distance, within 5 seconds of opening the app."
+
+8. **Test 3 is untestable and vague.** "Clear understanding of cost" can't be checked on a device — if kept, rewrite as "A patient who submits income and insurance status sees an estimated visit cost range before arriving."
+
+9. **Test 1 needs a measurable bound.** "As they are updated" has no limit — rewrite as "A staff member changes a clinic's wait time; the patient's app reflects the new value within 60 seconds without a manual refresh."
+
+10. **No test coverage for the staff actor or any edge case.** Add tests for staff updating a wait time, location denied, offline, and stale data.
+
+11. **Sensitive data has no stated protection or access rule.** Household income, insurance status and location are collected with no statement of who can read or write them — specify that a patient can read/write only their own record, that staff can never read income data, and that location is used transiently and not stored.
+
+12. **No success metric.** Add one that covers both actors, e.g. "70% of patients who open the app reach a clinic detail page, and 80% of participating clinics update their wait time at least once per day."
+
+## Move to a later version
+
+- **Income and insurance collection with cost estimation (test 3).** This is a separate product — it requires financial data handling, a sliding-scale fee engine per clinic, insurance eligibility logic, and privacy/compliance work that likely exceeds the rest of the prototype combined. Ship find-clinic + wait-times first; add cost estimation as v2.
+[usage: 9388 in / 1208 out]
+
+===== ux-design-spec (stop_reason: end_turn) =====
+I'll start by reading the UX design spec skill to follow its exact process.
+[text_editor_code_execution] {"command":"view","path":"/skills/ux-design-spec/SKILL.md"}
+[bash_code_execution] {"command":"ls -R /skills/ux-design-spec/"}
+[text_editor_code_execution] {"command":"create","path":"/tmp/shelfcheck-ux-spec.md","file_text":"# UX Design Spec — Food Bank Restock App (\"ShelfCheck\")\n\n**Context:** Volunte
+[bash_code_execution] {"command":"cp /tmp/shelfcheck-ux-spec.md \"$OUTPUT_DIR/shelfcheck-ux-spec.md\" && echo ok"}
+The UX design spec is ready: **shelfcheck-ux-spec.md**
+
+Key decisions it locks down:
+
+**1. User flows** — Volunteer logs a shelf in **2 taps** (after first setup of 6); coordinator updates a count in 4. Camera permission is asked in-context with a reason, and declining never blocks the manual path. A shared offline flow means a volunteer is never stopped by a dead aisle.
+
+**2. Info hierarchy** — Four screens ordered most-important-first. On the volunteer's zone list, shelf ID and status carry the heaviest type; timestamps and filters drop to secondary weight.
+
+**3. Info patterns** — Full / Low / Empty / Not checked, each with range, color, **always-visible text label**, and icon. Plus a freshness scale (stale at 4 h, out of date at 24 h) and a sync-state scale. Status also differs by **shape**, so color is a third channel, not the only one.
+
+**4. Feedback and errors** — Haptic + color-fill + named toast on every tap. Buttons say "Save count: 24 cases," not "Submit." Errors cover the real failures: no signal mid-aisle, a tag too dark to scan, two volunteers logging the same shelf, and a coordinator's edit colliding with an incoming report. No raw codes; the server-down copy gives a phone number.
+
+**5. Accessibility** — Built around the dim warehouse as the *default* condition, not an edge case: dark-first theme on `#121212` (no white flashes), one-tap flashlight, **72 pt level buttons for gloved thumbs**, 12 pt spacing so a misfire can't log the wrong level, contrast ratios listed per color for both themes, and screen-reader strings written out verbatim.
+
+**6. Eight open questions** for you to decide — the sharpest being whether volunteers log by shelf or by item when one item spans several shelves, and whether three levels are enough granularity.
+[usage: 29048 in / 5469 out]
+```
+
+### MCP
+Pull tasks from Asana
+Search Slack
+Check Google Calendar
+
+Custom tools, require three integrations
++ maintain when an API changes for every service
+
+Now maintaining a pile of 3rd party API wrappers
+
+Asana, Google, Slack publish MCP servers
+Maintenance -> Service provider
+Each server exposes own tools, descriptions, schemas, auth
+
+Connect Claude to 3rd party services, service provider maintains it.
+
+Linear MCP
+Point Claude at it and see what tools are available.
+
+Filtering tools
+MCP servers expose many tools
+May not want all of it in context
+Disable all 
+And only enable the ones we want
+
+```text
+jake.wood@FX6WCCP737 api % node mcp.ts
+2026-11-30T15:04:05-0800 - couchbase.mcp.utils.logging - WARNING - WARNING: File logging is disabled. Log files required for product support are not being generated.
+2026-11-30T15:04:05-0800 - couchbase.mcp.utils.logging - INFO - Logging configured: level=INFO, sinks=stderr, log_files=-, max_bytes=-, backup_counts=-
+2026-11-30T15:04:05-0800 - couchbase.mcp.tool_registration - INFO - Resolved deployment from connection string: capella
+2026-11-30T15:04:05-0800 - couchbase.mcp.tool_registration - INFO - Deployment 'capella' does not support 9 tool(s); withholding them: ['discover_tool_input_values', 'get_active_queries', 'get_bucket_config', 'get_cluster_health_snapshot', 'get_cluster_metrics', 'get_cluster_query_vitals', 'get_cluster_system_events', 'get_cluster_tasks', 'get_index_stats']
+2026-11-30T15:04:05-0800 - couchbase.mcp.tool_registration - INFO - Disabled 9 tool(s): ['discover_tool_input_values', 'get_active_queries', 'get_bucket_config', 'get_cluster_health_snapshot', 'get_cluster_metrics', 'get_cluster_query_vitals', 'get_cluster_system_events', 'get_cluster_tasks', 'get_index_stats']
+2026-11-30T15:04:05-0800 - couchbase.mcp.core.app - INFO - Registering 27 tool(s) for server 'operational' with modes (read_only_mode=True)
+2026-11-30T15:04:05-0800 - couchbase.mcp.core.app - INFO - Registered 27 tool(s) for server 'operational'
+2026-11-30T15:04:05-0800 - couchbase.mcp.core.app - INFO - MCP server 'operational' initialized in lazy mode for tool discovery. Modes: (read_only_mode=True)
+2026-11-30T15:04:05-0800 - couchbase.mcp.core.app - INFO - Tool-call concurrency limit: 40 per process
+            
+[mcp] 4 tools: get_buckets_in_cluster, get_scopes_and_collections_in_bucket, get_collections_in_scope, get_scopes_in_bucket
+[mcp] connecting to Couchbase (can take a few minutes)...
+2026-11-30T15:04:05-0800 - couchbase.mcp.operational.utils.connection - INFO - Connecting to Couchbase cluster...
+2026-11-30T15:04:05-0800 - couchbase_cxx_client_file_logger - INFO - replace list of bootstrap nodes with addresses from DNS SRV of "cb.b628qco2yqulpp8.cloud.couchbase.com": ["svc-da-node-007.b628qco2yqulpp8.cloud.couchbase.com:11207", "svc-da-node-006.b628qco2yqulpp8.cloud.couchbase.com:11207", "svc-da-node-008.b628qco2yqulpp8.cloud.couchbase.com:11207"]
+2026-11-30T15:04:06-0800 - couchbase.mcp.operational.utils.connection - INFO - Successfully connected to Couchbase cluster
+2026-11-30T15:04:06-0800 - couchbase.mcp.operational.tools.server - INFO - Found 2 bucket(s) in cluster
+[mcp] connected in 1s
+
+===== turn 1 (stop_reason: tool_use) =====
+I'll explore the cluster structure for you.
+[tool_use] get_buckets_in_cluster({})
+[usage: 758 in / 49 out]
+2026-11-30T15:04:10-0800 - couchbase.mcp.operational.tools.server - INFO - Found 2 bucket(s) in cluster
+
+===== turn 2 (stop_reason: tool_use) =====
+[tool_use] get_scopes_and_collections_in_bucket({"bucket_name":"ai"})
+[tool_use] get_scopes_and_collections_in_bucket({"bucket_name":"ai-support-agent"})
+[usage: 825 in / 150 out]
+2026-11-30T15:04:13-0800 - couchbase.mcp.operational.utils.connection - INFO - Successfully connected to bucket: ai-support-agent
+2026-11-30T15:04:13-0800 - couchbase.mcp.operational.utils.connection - INFO - Successfully connected to bucket: ai
+2026-11-30T15:04:14-0800 - couchbase.mcp.operational.tools.server - INFO - Found 13 scope(s) in bucket 'ai'
+2026-11-30T15:04:14-0800 - couchbase.mcp.operational.tools.server - INFO - Found 4 scope(s) in bucket 'ai-support-agent'
+
+===== turn 3 (stop_reason: end_turn) =====
+Here's the full structure of your Couchbase cluster:
+
+## Bucket: `ai`
+*13 scopes, 27 collections*
+
+| Scope | Collections |
+|---|---|
+| `analytics_demo` | `agent_events` |
+| `eventing_demo` | `eventing_metadata`, `derived_docs`, `source_docs` |
+| `agent_activity` | `logs` |
+| `agent_catalog` | `tools`, `prompts`, `metadata` |
+| `agentmemory` | `memory`, `sessions`, `users` |
+| `shop` | `orders` |
+| `data_gen` | `reviews` |
+| `support` | `tickets` |
+| `evals` | `samples`, `runs` |
+| `agent` | `checkpoint_writes`, `checkpoints`, `chat_history`, `memories`, `sessions` |
+| `docs` | `vec_arch_lc`, `vec_arch`, `semantic_cache`, `llm_cache`, `chunks` |
+| `_default` | `_default` |
+| `_system` | `_query`, `_mobile` |
+
+## Bucket: `ai-support-agent`
+*4 scopes, 7 collections*
+
+| Scope | Collections |
+|---|---|
+| `agent_activity` | `logs` |
+| `agent_catalog` | `tools`, `prompts`, `metadata` |
+| `_default` | `_default` |
+| `_system` | `_query`, `_mobile` |
+
+**Notes:**
+- Both buckets share the `agent_catalog` and `agent_activity` scopes — these are the standard [Couchbase Agent Catalog](https://couchbaselabs.github.io/agent-catalog/) scopes used for storing tools/prompts and logging agent activity.
+- The `ai` bucket looks like a broad sandbox covering RAG (`docs` with vector and cache collections), agent state (`agent` with LangGraph-style checkpoints), long-term memory (`agentmemory`), evaluations (`evals`), plus demo data for analytics, eventing, shop, support, and data generation.
+- `_default` and `_system` are built-in scopes present in every bucket.
+[usage: 1348 in / 715 out]
+2026-11-30T15:04:22-0800 - couchbase.metrics - INFO - {"meta":{"emit_interval_s":600.0},"operations":{"management":{"manager_buckets_get_all_buckets":{"total_count":2,"percentiles_us":{"50.0":551935,"90.0":588287,"99.0":588287,"99.9":588287,"100.0":588287}},"manager_collections_get_all_scopes":{"total_count":2,"percentiles_us":{"50.0":452607,"90.0":453375,"99.0":453375,"99.9":453375,"100.0":453375}}}}}
+2026-11-30T15:04:22-0800 - couchbase.mcp.core.app - INFO - Closing MCP server
+```
+
+### Context Management 
+Context window: 1m tokens.
+Management, stay in window without losing what matters.
+
+Input to every single API call.
+
+Context: system prompt, message history, tools, files and skills, thinking blocks.
+
+Design Pattern:
+1. Just in time (agent needs now, pull more later with tools)
+
+e.g. doesn't get the entire building code book stuffed into its system prompt — it calls a lookup_building_code tool when it needs a specific section.
+
+API:
+2. Compaction (input over target threshold: convo runs long, summarize older turns into a single block)
+3. Prompt Caching (system prompt, tool def, long doc: reuses across calls at a fraction of the cost)
+4. Memory (reads/writes, you implement storage backend: file system, db -> user preferences, decisions last week)
+
+Production apps will likely use all 4 at once.
+
+Context is not free, nor infinite.
+
+### Managed Agents
+Hosted on Anthropic's infrastructure.
 
