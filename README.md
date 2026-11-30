@@ -1211,3 +1211,151 @@ Example:
 - Only RFP responses reach for Opus.
 
 ### Agent Loop
+An agent receives a task, picks a tool and executes code in a loop until Claude decides the task is done.
+Two API calls, one tool execution and one final answer.
+Observe, decide, act and repeat.
+
+Simple example: 
+1. Send a message to Claude with tools available.
+2. Claude responds with either a final answer or a request to use a tool you defined.
+3. Your code executes that tool.
+4. You send the result back to Claude.
+5. Repeat until the stop reason is end_turn.
+
+```text 
+jake.wood@FX6WCCP737 api % node agent-loop.ts
+[tool] get_weather({"city":"Austin"})
+It's **95°F and sunny** in Austin today — a hot one! Here's what I'd recommend:
+
+- **Clothing:** Light, breathable fabrics like cotton or linen. Think a t-shirt or tank top with shorts or a light dress.
+- **Colors:** Lighter colors to help reflect heat rather than absorb it.
+- **Footwear:** Sandals or breathable sneakers.
+- **Accessories:** Sunglasses and a hat or cap for sun protection.
+- **Don't forget:** Sunscreen, since it's sunny and UV exposure will be high.
+- **Stay hydrated** — carry a water bottle if you'll be outside for a while.
+
+Basically, dress for heat and sun exposure, and avoid anything heavy or dark-colored that will trap warmth.
+```
+
+Same loop works for: 
+Auto Review endpoint.
+Compliance agent that reads a structural report.
+Looks up relevant building codes with a tool.
+Writes risk findings back to DB.
+
+### Tools
+Claude requests.
+Your code executes.
+Result goes back to Claude.
+
+Claude reads description: 
+To decide whether to call the tool
+The number one reason why agents misfire
+
+Toolrunner
+Don't want to write JSON schema every time for every tool
+
+Give Claude access to external data and actions.
+
+Tools are JSON schemas with a name, description and input schema.
+
+Claude SDK: Typescript, Python and Ruby: Tool Runner - don't have to write JSON schema for every tool/function.
+
+A tool is a function you define and expose to Claude.
+
+```text
+{
+  "name": "lookup_building_code",
+  "description": "Look up a specific building code section by its identifier. Returns the full text of that code section.",
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "section": {
+        "type": "string",
+        "description": "The building code section to look up"
+      }
+    },
+    "required": ["section"]
+  }
+}
+```
+
+If tool is called: stop_reason: **"tool_use"**
+Result fed back into Claude as a type: **"tool_result"**
+
+We can keep calling tools and returning results to Claude until it has what it needs.
+
+With multiple tools, runTool function that dispatches on a tool name with a switch statement:
+
+```text
+function runTool(name, input) {
+  switch (name) {
+    case "get_weather":
+      return getWeather(input.city);
+    case "get_forecast":
+      return getForecast(input.city);
+  }
+}
+
+while (true) {
+  const response = await client.messages.create({
+    model: "claude-sonnet-5",
+    max_tokens: 1024,
+    messages,
+    tools,
+  });
+
+  if (response.stop_reason !== "tool_use") {
+    // Claude is done — this is the final answer
+    break;
+  }
+
+  messages.push({ role: "assistant", content: response.content });
+
+  const toolResults = response.content
+    .filter((block) => block.type === "tool_use")
+    .map((block) => ({
+      type: "tool_result",
+      tool_use_id: block.id,
+      content: runTool(block.name, block.input),
+    }));
+
+  messages.push({ role: "user", content: toolResults });
+}
+```
+
+New tool, add to array, add a case to the switch.
+
+In Typescript,
+```text
+npm install zod
+
+betaZodTool()
+```
+
+```text
+jake.wood@FX6WCCP737 api % node tool-runner.ts
+[tool] get_weather(San Diego)
+[tool] get_forecast(San Diego)
+Here's the weather outlook for your San Diego trip:
+
+- **Today:** 58°F, partly cloudy
+- **Tuesday:** 62°F, sunny
+- **Wednesday:** 45°F, snow showers (unusual for San Diego, but worth noting!)
+- **Thursday:** 50°F, windy
+
+**Packing suggestions:**
+- Layers are key — temps range from mid-40s to low 60s
+- A warm jacket or coat for Wednesday and Thursday (it'll feel chilly, especially with wind)
+- Waterproof/snow-resistant outer layer just in case for Wednesday
+- Comfortable layers for Tuesday's sunny weather — maybe a light jacket for morning/evening
+- Today's partly cloudy weather is mild, so a medium jacket should work
+
+Given the surprising dip toward snow showers, you might want to double-check the forecast closer to your trip in case it updates!
+```
+
+### What is thinking...
+
+
+
+
