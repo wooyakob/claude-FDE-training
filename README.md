@@ -1792,8 +1792,10 @@ Agent (model, system prompt, toolset) is reusable across runs; the session is a 
 ### Building with Claude Code
 The built-in Claude API skill loads automatically when Claude Code detects the TypeScript SDK, or you can invoke it with /claude-api.
 
+```text
 /claude-api
 /plugin marketplace add anthropics/skills
+```
 
 A good prompt does three things:
 
@@ -1801,3 +1803,202 @@ A good prompt does three things:
 2. It names the pattern you want used.
 3. It names the end state you expect.
 
+## Claude Code 101
+/context - Claude's working memory
+Default changed: asking for permission, and now running auto
+
+Unlike claude.ai, claude code has direct access to your files, terminal and codebase.
+No copying and pasting code back and forth.
+
+context window, claude finds strategic ways to locate answers withing codebase without loading the entire thing into context.
+
+### How it works
+agentic loop
+prompt, gather context, takes action, verifies results, done.
+
+no, runs loop again.
+
+can interrupt, steer throughout this loop towards end goal.
+
+tools, cc semantic search on when to call tool and get a result.
+
+free run, mistakes are harder to catch.
+
+Once you reach that limit, Claude Code compacts your conversation — automatically determining what it can remove or summarize to bring the context window back down to a usable size.
+
+If you want to stay on the cutting edge, the terminal is your best bet — features ship there first
+
+shift + tab to cycle to plan mode
+In plan mode, Claude can't edit files. 
+Can only read and run shell commands to explore.
+
+This is the best place to course correct before any code is written.
+
+When writing a plan, define success criteria and be explicit.
+
+If Claude runs into the same issues, ask it to save the solution to its CLAUDE.md file.
+
+Before committing code, run /code-reviewer
+
+Explore, Plan, Code, Commit workflow.
+
+### context management
+/context
+
+⛀ ⛁ ⛀ ⛀ ⛀   Opus 5.5
+⛀ ⛀ ⛶ ⛶ ⛶   claude-opus-5-5
+⛶ ⛶ ⛶ ⛶ ⛶   34.1k/1m tokens (3%)
+⛶ ⛶ ⛶ ⛶ ⛶
+⛶ ⛶ ⛶ ⛶ ⛶   Estimated tokens by category
+⛶ ⛶ ⛶ ⛶ ⛶   ⛁ System prompt: 3.2k (0.3%)
+⛶ ⛶ ⛶ ⛶ ⛶   ⛁ System tools: 17k (2%)
+⛶ ⛶ ⛶ ⛶ ⛶   ⛁ MCP tools: 696 (0.1%)
+⛶ ⛶ ⛶ ⛶ ⛶   ⛁ MCP server instructions: 2.1k (0.2%)
+⛶ ⛶ ⛶ ⛝ ⛝   ⛁ Memory files: 1k (0.1%)
+            ⛁ Skills: 10k (1%)
+            ⛁ Messages: 10 (<0.1%)
+            ⛶ Free space: 932.9k (93%)
+            ⛝ Autocompact buffer: 33k (3%)
+
+Auto-compact window:  1m tokens
+
+128 MCP tools (loaded on-demand) · 3 memory files ·
+105 skills
+/context all to expand
+
+Compaction: can lose details from previous conversations.
+/compact
+/autocompact
+
+new session with empty context
+/clear
+
+Without explicit prompts, claude ends up using more context to try and figure out what you mean.
+
+Use /compact when you're working on a specific feature and running up against the context limit but need to continue. 
+Keeping the context relevant to your current feature is important.
+
+Use /clear when you want to start a new feature. You don't want the previous conversation to introduce bias into something new. 
+
+/diff
+before and after of a change
+/rewind
+restore earlier code
+One limit worth knowing: files changed by shell commands Claude ran, such as a package install, aren't rolled back
+
+/code-review is that second reviewer: it reviews the change in a clean context, with none of your session's history, and reports what it finds
+
+/code-review low reports only the findings it's most confident about.
+/code-review high casts a wider net and may include findings it's less sure of.
+The level you type is remembered for later reviews until you type a different one.
+
+Post code review, decide what to do with each finding. Helps to categorize:
+1. Fix now. This is a real problem, it matters, and it must be fixed.
+e.g. Fix the first finding: don't skip the empty-email test and restore the original assertion. Then run the tests and show me the output.
+
+2. Ask why. This is the pile for findings you can't quite verify or that seem off. It's possible for reviewers that are reading code changes cold to also miss things.
+e.g. You reported that isValidEmail doesn't trim spaces, but line 4 calls trim(). Check again and tell me whether the finding stands.
+
+3. Leave it. This is a real problem but small or inconsequential. These can often be batched into a group of fixes that you'll cover in one future session.
+
+### Claude MD
+Persistent memory about your project.
+Onboarding script for codebase.
+/init
+Will start one based on current codebase.
+
+You do share this in version control.
+Project (root)
+User (in config folder/just for you/personal preferences)
+
+Docs e.g. @docs/database.md
+To reference docs in CLAUDE.md
+
+Example:
+ Project
+
+This is a Next.js 15 app using the App Router, Tailwind, and Drizzle ORM.
+
+ Commands
+- Dev server: `pnpm dev`
+- Run tests: `pnpm test`
+- Lint: `pnpm lint`
+
+ Code Style
+- Use 2-space indentation
+- Prefer named exports
+- All API routes go in app/api/
+- Use server actions instead of API routes where possible
+
+Start without one and run /init when codebase is ready.
+
+### Subagents
+Specialized assistants that claude code can delegate tasks too.
+Each subagent runs in its own conversation window.
+Returns to main thread, intermediate work stays isolated.
+
+custom system prompt
+task description (written by parent agent)
+
+subagent works auto
+don't appear in main convo
+only summary
+then discarded
+
+general purpose sub agent
+explore
+plan
+create own 
+
+example:
+Create a code-reviewer subagent in .claude/agents/ that reviews code for bugs and readability. Make it read-only.
+
+A subagent in .claude/agents/ works in the current project, and one in ~/.claude/agents/ works in all your projects
+
+❯ use the code-reviewer agent to review code examples
+The code-reviewer agent is now reviewing everything in code-examples/. I'll post its findings here when it finishes.
+
+- Persistent memory lets your subagent retain memory across conversations. This is great if you're using it consistently on the same projects.
+- Preload skills into subagents by adding the skills key and listing skills by name. Note that unlike skills in your main conversation, the entire skill is loaded into context here.
+
+### Skills
+.claude/skills
+preferences, doc format, how you like code explained
+
+### MCP
+A lot of your context lives outside your codebase — in databases, productivity apps, or public repositories.
+/mcp 
+manage mcp servers
+add tool defs to context window
+even when not using them, eats into available context
+
+disable servers not actively using.
+
+claude mcp add
+- HTTP servers are for remote services. These are hosted by the service provider and connect over the network.
+- Stdio servers are for local processes that run on your machine.
+
+### Hooks
+run cmds at diff points in claude code's lifecycle
+hooks are deterministic, always run
+
+auto formatting after file edits
+blocking dangerous ops
+sending notifications when tasks are finished
+settings.json
+
+PreToolUse — runs before a tool call
+PostToolUse — runs after a tool call completes
+UserPromptSubmit — runs when you submit a prompt, before Claude processes it
+Stop — runs when Claude finishes responding
+Notification — runs when Claude sends a notification
+
+[hooks reference] (https://code.claude.com/docs/en/hooks)
+
+Exit code 0 — proceed normally.
+Exit code 2 — block the action. The stderr message gets fed back to Claude as feedback so it knows why it was blocked and can adjust.
+Any other exit code — a non-blocking error that gets shown to you but doesn't stop anything.
+
+Use the CLAUDE_PROJECT_DIR environment variable in your commands to reference scripts stored in your project, so they work regardless of Claude's current working directory
+
+## Claude Code in Action
