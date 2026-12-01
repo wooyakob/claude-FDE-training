@@ -2002,3 +2002,131 @@ Any other exit code — a non-blocking error that gets shown to you but doesn't 
 Use the CLAUDE_PROJECT_DIR environment variable in your commands to reference scripts stored in your project, so they work regardless of Claude's current working directory
 
 ## Claude Code in Action
+Steering long sessions.
+Scope in Plan mode
+Actually read the plan...
+Revise it
+
+Then steer
+/compact + add in changes you want 
+/rewind 
+
+Anything you write after the command shapes what the summary keeps. Example: /compact Focus on the --version flag implementation
+
+more autonomous
+/goal - sets a completion condition
+e.g. /goal all tests in src/billing pass, and the type checker reports zero errors
+
+/goal clear to cancel it
+
+/loop - prompt on interval, act when state changes
+esc to stop
+
+worktrees
+ind file trees
+.worktreeinclude
+
+Long sessions: refactoring across a dozen files or building out a new feature can take hours.
+
+Goal: a fast evaluator confirms if the conditions are met before Claude stops.
+
+The evaluator only reads the transcript. So your condition has to be checkable from the output Claude actually produces, like the results of a test run.
+
+When you're running multiple agents on the same codebase, two Claude sessions fighting over the same files leads to conflicts. Each one gets its own independent file tree.
+
+Open one terminal per task:
+claude --worktree scan-flow     # or: claude -w scan-flow
+claude --worktree order-flow
+claude -w                        # no name: Claude picks one
+- Each one creates .claude/worktrees/<name>/ on a new branch and starts Claude inside it.
+
+### claude md that follows
+longer it gets, the harder it is to follow
+
+never push to main
+should be in a hook instead
+
+Important
+You must 
+Raises priority but use sparingly
+
+Treat claude.md like prod code
+Can't justify a line, remove it
+
+can use imports
+@.claude/conventions/code-style.md
+@.claude/conventions/testing.md
+@.claude/conventions/workflow.md
+
+rules:
+NO! Vague: "Follow best practices for API routes."
+
+YES! Specific: "Put new API routes in src/api/handlers, one per file."
+
+NO! Leaves it open: "Don't use default exports." Okay, but then what?
+
+YES! Closes it: "Use named exports, not default exports."
+
+### verification skills
+Keep SKILL.md lean
+and reference.md more comprehensive
+
+Put scripts in the folder too. Claude executes them rather than loading their contents into context. That means a skill can carry its own tooling, like a check.sh that runs all the gates.
+
+### permission modes
+- Manual reads only, without prompting. Everything else asks first.
+- Accept edits runs reads, file edits, and common file system bash commands without asking. This is for iterating on code that you review after the fact.
+- Plan researches and proposes changes without editing anything. Reads run freely, and when auto mode is available, auto's classifier reviews the commands Claude runs to explore and lets the approved ones run without a prompt.
+- Auto accepts everything, with a separate classifier model reviewing most actions before they run.
+- Don't ask allows file reads inside your working directories and pre-approved tools. Anything that would prompt is auto-denied.
+- Bypass permissions skips all checks. This is the equivalent of the dangerously-skip-permissions flag. Only run it inside an isolated container or virtual machine.
+
+auto mode classifier does not prevent bad code but blocks:
+- Production deploys and migrations
+- Force pushing, or piping downloaded code straight into a shell
+- Sending sensitive data to external endpoints
+- Irreversibly destroying files that existed before the session
+
+Guardrails are constantly being developed.
+
+### hooks
+PreToolUse is where the real power is, because it can block a tool call before it runs. The way you talk back to Claude is by printing JSON and exiting zero. The key field is permissionDecision, and it takes one of three values:
+
+allow — let the call through
+deny — stop the call
+ask — hand it back to the user to decide
+There's technically a fourth value, defer, but it only applies to non-interactive -p runs where a calling process pauses the tool and resumes it later. 
+
+### scheduled tasks and headless
+cloud scheduled tasks (formerly called routines)
+
+/schedule 
+max hourly
+
+run on anthropic infra
+
+- A cron schedule, like every morning at 9am.
+- An HTTP POST to its API endpoint, so your own code can kick it off
+- A GitHub event, like a new pull request landing.
+
+headless mode and the Agent SDK, which run Claude Code from your own code
+
+claude -p "summarize the changes in this diff"
+
+### gh actions and code review
+PR - managed code review (teams)
+
+/install-github-app
+
+### unsupervised runs
+tests are key
+stop hook - no test failure
+
+subagent code-review post unsupervised run good too
+
+### plugins
+/plugin install
+only from sources you truly trust
+
+skills, subagents, hooks, mcp config --> plugin you can share
+
