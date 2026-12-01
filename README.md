@@ -1770,5 +1770,34 @@ Production apps will likely use all 4 at once.
 Context is not free, nor infinite.
 
 ### Managed Agents
+Best fit: Long-running, sandboxed, or background work
+
+It runs the familiar agent loop — reason, call a tool, read the result, repeat — inside an isolated container with file system access, bash execution, and web search.
 Hosted on Anthropic's infrastructure.
+
+Agents — definitions with specific tools, personas, and capabilities
+Sessions — individual runs you fire off from your own application
+Environments — sandboxes with the right packages and network controls
+Tools — including custom tools on your back end
+MCP — connections to services like Slack and Asana
+Memory — a store the agent reads before starting and writes to when done
+Outcomes — rubrics and graders that define and check what done looks like
+Multi-agent coordination — coordinators delegating to specialists
+
+Events over an event stream.
+
+Create an agent, create an environment, create a session, send events in and stream events out.
+Agent (model, system prompt, toolset) is reusable across runs; the session is a single run; events are how everything flows.
+
+### Building with Claude Code
+The built-in Claude API skill loads automatically when Claude Code detects the TypeScript SDK, or you can invoke it with /claude-api.
+
+/claude-api
+/plugin marketplace add anthropics/skills
+
+A good prompt does three things:
+
+1. It names the file you want changed.
+2. It names the pattern you want used.
+3. It names the end state you expect.
 
