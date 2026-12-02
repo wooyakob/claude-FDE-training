@@ -2130,3 +2130,42 @@ only from sources you truly trust
 
 skills, subagents, hooks, mcp config --> plugin you can share
 
+Auto will now compact near 400k tokens instead of 1M.
+
+## MCP
+Client --> Server (tools, resources, prompts), Server (tools, resources, prompts)
+
+Service providers release official MCP servers but anyone can make unofficial ones.
+How it is it different from calling API directly (have to author the tool ourselves as a developer)
+
+Function and tool schema is done for you.
+
+MCP client agnostic
+Same machine as MCP client (common) stdio
+
+can use HTTP
+websockets
+other techniques
+
+comm by exchanging messages
+defined in MCP spec on messages that are allowed
+e.g. list tools request, result
+call tool request, result
+
+client session - connection to client server
+The client is what allows our application code to communicate with the MCP server and access its functionality.
+
+Your application uses the client to get available tools
+These tools are sent to Claude along with your question
+Claude decides to use the read_doc_contents tool
+Your application uses the client to execute that tool
+The result is returned to Claude, who then responds to you
+
+Resources allow MCP Server to expose some data to the Client
+
+One resource for each distinct read operation
+
+## Agent Skills
+
+
+
