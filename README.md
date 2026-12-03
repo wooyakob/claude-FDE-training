@@ -2186,6 +2186,11 @@ name: pr-review
 description: Reviews pull requests for code quality. Use when reviewing PRs or checking code changes.
 ---
 
+add metadata fields
+[agent skills.io open standard](https://agentskills.io/specification)
 
+description max 1024 chars
 
+allowed-tools: Read, Grep, Glob, Bash
+model: haiku
 
