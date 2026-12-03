@@ -2166,6 +2166,26 @@ Resources allow MCP Server to expose some data to the Client
 One resource for each distinct read operation
 
 ## Agent Skills
+Coding standards
+PR review feedback structure
+Commit message
+- Skill MD teaches Claude how to do something once, dynamically applied
+
+can you review this PR --> checks skill descriptions (pr-review-skill description: when reviewing PRs, do X)
+
+CLAUDE.md loads into every conversation
+Skills load on demand when they match request (only the relevant skill in context window)
+
+Work best for specialized knowledge for specific tasks
+
+same thing to claude repeatedly, that is a skill waiting to be written
+
+example:
+---
+name: pr-review
+description: Reviews pull requests for code quality. Use when reviewing PRs or checking code changes.
+---
+
 
 
 
