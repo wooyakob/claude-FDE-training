@@ -1,6 +1,7 @@
 ---
 name: prototype-spec-writer
 description: Turn a rough product idea into a buildable prototype spec - product requirement, technical spec (stack, flow, data, security rule), acceptance tests, edge cases, and a success metric. Use when someone describes an app or feature idea and wants a spec to build a prototype from.
+model: haiku
 ---
 
 # Prototype Spec Writer
