@@ -1,6 +1,7 @@
 ---
 name: ux-design-spec
 description: Write a UX design spec for a prototype - user flows per actor, info hierarchy, info patterns (status colors with text), feedback and error copy, and accessibility built in from the start. Use when someone has a product or technical spec and needs the design spec before building screens, or asks to "make it look good" or improve a prototype's UX.
+model: haiku
 ---
 
 # UX Design Spec

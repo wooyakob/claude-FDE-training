@@ -1,6 +1,7 @@
 ---
 name: spec-reviewer
 description: Review a prototype spec (product requirement, technical spec, acceptance tests) before it gets built, and list what to fix - missing actors, risky device or platform assumptions, missing fallbacks, untestable acceptance tests, and scope creep. Use when someone shares a spec, PRD, or set of acceptance tests and asks for a review or "what's missing".
+model: haiku
 ---
 
 # Spec Reviewer
