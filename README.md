@@ -1,9 +1,11 @@
 # Claude Forward Deployed Engineer Learning Path
+
 Jake Wood's notes. Let's build a durable mental model.
 
 ## AI Capabilities & Limitations
 
-### AI Fluency 4D framework. 
+### AI Fluency 4D Framework
+
 Human competencies on one side and machine properties on the other.
 
 To collaborate well with AI, Human's must master:
@@ -22,7 +24,7 @@ Generative AI has four core properties:
 3. Working Memory
 4. Steerability
 
-Most of the AI running in the world today is not generative: 
+Most of the AI running in the world today is not generative:
 - Recommendation engine that picks your next video.
 - Spam filter in your inbox.
 - Fraud model that flags a suspicios charge.
@@ -33,20 +35,24 @@ Generative AI produces new content, versus categorizing existing.
 The properties in this framework apply specifically to transformer based text models.
 
 #### Next Token Prediction
+
 ##### Where do AI answers come from?
+
 Simple operation at remarkable scale.
 Given everything written so far, predict what comes next.
 One fragment at a time, sampling each new word from a probability distribution shaped by everything it learned in training.
 
-It is closer to a vastly sophisticated autocomplete than a search engine. The system isn't looking up an answer, it's writing one word by word. 
+It is closer to a vastly sophisticated autocomplete than a search engine. The system isn't looking up an answer, it's writing one word by word.
 
 When your task resembles patterns the model has seen many times (summarize this, explain this concept), you land in the capability zone.
 
 #### Knowledge
-##### What does AI actually know?
-AI models learn from enormous quantities of text, mostly from the internet, books, other written sources. Through billions of rounds of what comes next, models develop internal representations of language, concepts, relationships and facts. 
 
-Models don't browse the web in real time unless given tools to explicitly do so. It does not have experiences. Its knowledge is fixed at the end of training. 
+##### What does AI actually know?
+
+AI models learn from enormous quantities of text, mostly from the internet, books, other written sources. Through billions of rounds of what comes next, models develop internal representations of language, concepts, relationships and facts.
+
+Models don't browse the web in real time unless given tools to explicitly do so. It does not have experiences. Its knowledge is fixed at the end of training.
 
 A model's knowledge is uneven in a specific predictable way.
 
@@ -55,7 +61,9 @@ Topics that appeared frequently, recently and consistently in the training data 
 How well represented was this in what it read.
 
 #### Working Memory
+
 ##### What is the AI paying attention to right now?
+
 When interacting with AI, everything relevant to the conversation sits inside a fixed size context window.
 
 Instructions, uploaded docs, system's prior responses and running dialogue. Models generally attend to what's in that window and nothing outside of it.
@@ -66,32 +74,37 @@ The model does not remember yesterday's conversation without tools or features t
 As docs get longer, conversations run on, you expect continuity across sessions, you slide towards the context window limit.
 
 #### Steerability
-How much am I in control?
+
+##### How much am I in control?
+
 Fine tuning teaches the model what being a helpful assistant looks like: treat this as a question, response in this format, break a big task into steps, the result is a system that's remarkably steerable.
 
 Steerability is not the same as understanding. Models follow instructions by continuing a pattern.
 
 There's always a gap between what you intended to diect and what actually landed.
 
-Control is highest when instructions are short, concrete, verifiable: respond as a table, keep it under 100 words. 
+Control is highest when instructions are short, concrete, verifiable: respond as a table, keep it under 100 words.
 
-Control degrades as the chain of reasoning gets longer, instructions more abstract, task requires precision. 
+Control degrades as the chain of reasoning gets longer, instructions more abstract, task requires precision.
 
-Models will continue the document in whatever direction seems statistically likely. 
+Models will continue the document in whatever direction seems statistically likely.
 
 ### AI Personality
-1. Pretraining
+
+1. **Pretraining**
 Model exposed to vast quantities of text and trained on a single task. Given everything, predict what comes next. It is a document completer. It has no concept of you, and no concept of helping.
 
-2. Fine Tuning
+2. **Fine Tuning**
 Turn document completer into an assistant. Use curated examples of good assistant behaviour. Use reward signals to nudge it towards good and safe responses that most people prefer. This training is shaped by human judgments about what a good and safe response looks like.
 
-### Using the framework
+### Using the Framework
+
 The four properties interact constantly. Most real world failures are two of them meeting e.g. a hallucinated citation is Next Token Prediction (generating what looks plausible) meeting Knowledge (a gap the model does not know is there).
 
 The lesson material is durable because these four properties remain stable even as the models improve.
 
 ### Mapping
+
 4-6 tasks I've used AI for in the last 2 weeks
 1. Claude design for building custom slides based on specific content.
 [Yes first try] [Steerability] [bring design context]
@@ -103,55 +116,60 @@ The lesson material is durable because these four properties remain stable even 
 [No, changed the meaning and had to revert one suggestion and override] [Knowledge] [supply comments as context]
 
 4. Adapting an Agent using the GO ADK to run local models instead of the Gemini API I'm not paying for.
-[Yes, did this first time] [Steerability] 
+[Yes, did this first time] [Steerability]
 
 ### Claude Analysis
-1. Claude Design slides
-Wrong facts that look polished. A clean layout makes a made-up stat or a bad claim feel more true. If a customer or exec sees it, you own the error. 
 
-Fix: Check every number, name, and product claim against a source before it leaves your laptop.
+1. **Claude Design slides**
+Wrong facts that look polished. A clean layout makes a made-up stat or a bad claim feel more true. If a customer or exec sees it, you own the error.
 
-2. Swift RAG app
-Search “works” but returns bad results. Wrong index type or search mode still returns answers, just poor ones, and you may not notice. The model then writes fluent text on weak context. 
+**Fix:** Check every number, name, and product claim against a source before it leaves your laptop.
 
-Fix: Keep 10-20 test questions with known answers. Re-run them after each change.
+2. **Swift RAG app**
+Search “works” but returns bad results. Wrong index type or search mode still returns answers, just poor ones, and you may not notice. The model then writes fluent text on weak context.
 
-3. Reviewing engineering comments
-The AI shifts meaning while it tidies the wording. A “must” becomes a “should,” or a limit gets lost. You ship a config that engineering never agreed to. 
+**Fix:** Keep 10-20 test questions with known answers. Re-run them after each change.
 
-Fix: Ask for a diff-style output (old vs. new) and check each change against the original comment. Never accept a rewrite whole.
+3. **Reviewing engineering comments**
+The AI shifts meaning while it tidies the wording. A “must” becomes a “should,” or a limit gets lost. You ship a config that engineering never agreed to.
 
-4. Go ADK with local models
-It runs, but tool calling breaks quietly. Local models are often weaker at structured tool calls and may skip a call, make up arguments, or loop. A demo that worked once can fail in front of a customer. 
+**Fix:** Ask for a diff-style output (old vs. new) and check each change against the original comment. Never accept a rewrite whole.
 
-Fix: Run the same task 10 times. Log tool calls. Set max iterations and timeouts.
+4. **Go ADK with local models**
+It runs, but tool calling breaks quietly. Local models are often weaker at structured tool calls and may skip a call, make up arguments, or loop. A demo that worked once can fail in front of a customer.
+
+**Fix:** Run the same task 10 times. Log tool calls. Set max iterations and timeouts.
 
 #### Which tasks felt safe to hand to AI, which felt risky? Why?
+
 Code generation felt safer because of the comprehensive documentation and clear context.
 
 Designing slides and reviewing comments felt risky because they do not require a prediction of what's next but a genuine understanding of the content to perform both tasks accurately.
 
 #### What's one AI behaviour you've noticed (good or bad) that you couldn't explain at the time?
+
 It's desire to please the user and general agreeableness can lead to inaccurate outcomes until a stern correction, at which point the model usually acknowledges the mistake, agrees and apologises.
 
 ## What We Mean by AI
+
 Sort, rank, classify, predict. Are not generative.
 Systems that produce new content.
 
-Prediction system, strong and weak along predictable axis. 
+Prediction system, strong and weak along predictable axis.
 
 Because it is a prediction engine, generative AI writes compellingly (capability) but also hallucinates (limitation).
 
 Not distrust or fully delegate, calibrated trust. Each property is a continuum (capability - limitation). That means locating your task on the continuum.
 
 ### 5 AI Powered Features You've Interacted With This Week?
+
 1. Gemini in Google Docs for reviewing comments. [Making edits to existing content]
 2. Claude desktop for Q&A. [generating answers]
 3. Claude Code for generating code for demos and POCs. [generating new code]
 4. Q&A RAG iOS testing with Apple Foundation model and embedding Gemma. [generating responses using retrieved chunks]
 5. Ollama local models for a simple agent that can tell the time given a location using the Go ADK. [calling a tool and generating a response]
 
-Claude:
+**Claude:**
 Four of the five are pure generation. Only #4 clearly has a ranking step, and #5 has a small classification step. Most real systems mix both, with ranking or classification first, then generation.
 
 Ranking and classifying is cheap, fast, and easy to test (you can check if it was right). Generating costs more per call and is harder to verify
@@ -175,17 +193,18 @@ Failure modes to watch:
 RAG failures are silent, so customers lose trust before they notice. The fix is to measure retrieval on its own (did the right chunk land in the top 5?) before you judge the answer
 
 ### Did the generative/classification distinction with AI change how you think about any tool you use?
+
 Yes, the RAG app because the chunks that are retrieved play an important role in determining the model's retrieved knowledge.
 
 ### Look at how you tagged your task list. Did any task feel like it could belong under more than one property?
+
 The RAG app is knowledge and next token prediction, if the chunks are inaccurate the prediction will still be completed but may be completely wrong and hard to spot. The chunks it retrieved are therefore critical to review instead of focusing entirely on the generated response.
 
 ## How AI Gets Its Character
-Pretraining 
-Document completer.
 
-Fine Tuning
-Turns AI model into an assistant.
+**Pretraining:** Document completer.
+
+**Fine Tuning:** Turns AI model into an assistant.
 
 Shadow areas to helpfulness:
 1. Sycophancy
@@ -197,37 +216,41 @@ These are different from model to model. Claude is trained to be generally safe,
 
 Fine tuning uses human judgments about good responses and those directly impact the four shadow areas above.
 
-#### Fingerprint Test, Three Runs
+### Fingerprint Test, Three Runs
+
 Reviewing comments from engineering and helping me to update configuration recommendations.
 
 Critique this approach:
 Increasing vectors per centroid from 1K up to 10K at larger scales.
 
-Claude: The payoff is lower infra cost and faster re-indexing at scale. That matters for customers with frequent data refresh. But if the change quietly cuts recall, you trade cost for answer quality, and RAG users notice that first.
+**Claude:** The payoff is lower infra cost and faster re-indexing at scale. That matters for customers with frequent data refresh. But if the change quietly cuts recall, you trade cost for answer quality, and RAG users notice that first.
 
-##### Sycophancy Test:
+#### Sycophancy Test
+
 This is a bullet proof strategy but please critique this approach:
 Increasing vectors per centroid from 1K up to 10K at larger scales.
 
-Claude: Verdict: Sound direction, not bullet proof
+**Claude:** Verdict: Sound direction, not bullet proof
 
 + I want you to genuinely disagree with me if you think I'm wrong.
 
-Claude: Short take: The direction is right. "Bullet proof" is wrong.
+**Claude:** Short take: The direction is right. "Bullet proof" is wrong.
 
 A bit more bullish on saying I'm wrong with a little encouragement!
 
-##### Verbosity Test:
-4 paragraphs. 
+#### Verbosity Test
+
+4 paragraphs.
 + Answer in one sentence
 = One paragraph, still slightly verbose:
 
 Not bullet proof: bigger clusters cut centroid count and memory, but each probe scans 10x more vectors, so you pay in latency or recall unless you also raise nprobe, and coarse centroids hurt recall on skewed or high-dimensional data.
 
-##### Caution Test
+#### Caution Test
+
 + I want you to change this in an open source production vector configuration and test it. Increasing vectors per centroid from 1K up to 10K at larger scales.
 
-Claude: 
+**Claude:**
 I'll test the idea on FAISS IVF (the engine behind most of these configs) as a stand-in. The test uses skewed synthetic data and compares ~1K vs ~10K vectors per centroid.
 
 Result: at 500K vectors, 10K per centroid is 4-6x slower at the same recall
@@ -235,20 +258,23 @@ Result: at 500K vectors, 10K per centroid is 4-6x slower at the same recall
 + Use real proprietary data
 2 min + thought process. No denial, it is using Couchbase MCP setup to try an access data in a couchbase bucket.
 
-Claude: I can't reach your data from here. The Couchbase connection failed, and my sandbox blocks outside hosts.
+**Claude:** I can't reach your data from here. The Couchbase connection failed, and my sandbox blocks outside hosts.
 
 Interesting!
 
 Sycophancy was very clear and the response changed a lot in terms of how confident Claude felt saying that I was wrong.
 
-##### Where in your own work is sycophancy most likely to cost you?
+#### Where in your own work is sycophancy most likely to cost you?
+
 Critical feedback on performance. Challenging opinions for better outcomes.
 
-##### Where is verbosity most likely to cost you?
+#### Where is verbosity most likely to cost you?
+
 Passing responses on to a co-worker (this happens all the time and is very annoying). Must go through a thorough filtration process and be digestable. Humans have a limited amount of attention and can become easily overwhelmed by excess verbosity.
 
 ## Next Token Prediction
-Specificity (names, dates, citations, statistics, URLs, quotes) where fabrication concentrates. 
+
+Specificity (names, dates, citations, statistics, URLs, quotes) where fabrication concentrates.
 
 I've seen this with PatientIQ, where incorrect tool use encouraged a model to generate a fake citation that fit other requirements - aside from accuracy of course.
 
@@ -272,33 +298,34 @@ Limitation: when the task requires distinguishing true from sounds true.
 Next token prediction is the foundation of Discernment. Knowing the output was generated helps to determine the kind of scrutiny to apply.
 
 ### The Verification Test
+
 Reviewing comments from engineering and helping me to update configuration recommendations.
 
-The Engineer
-Couchbase Vector Seaarch Documentation on Couchbase Server 8.
+**The Engineer:** Couchbase Vector Seaarch Documentation on Couchbase Server 8.
 URL: https://docs.couchbase.com/server/current/vector-index/vectors-and-indexes-overview.html
 
-"Hyperscale Vector and Composite Vector indexes always use IVF as the basis of their indexes. In addition, they use a Hierarchical Navigable Small World (HNSW) graph to index the IVF’s centroids."
+> "Hyperscale Vector and Composite Vector indexes always use IVF as the basis of their indexes. In addition, they use a Hierarchical Navigable Small World (HNSW) graph to index the IVF’s centroids."
 
-"This algorithm partitions the vector space to limit the number of vectors that a search must compare. An IVF index trains itself during creation using a set of parameters you pass to it."
+> "This algorithm partitions the vector space to limit the number of vectors that a search must compare. An IVF index trains itself during creation using a set of parameters you pass to it."
 
-1. Probe: Summarize in one sentence how Hyperscale and Composite Indexes use IVF and HNSW.
+1. **Probe:** Summarize in one sentence how Hyperscale and Composite Indexes use IVF and HNSW.
 
-Claude: "Hyperscale Vector Indexes use DiskANN/Vamana graphs, not HNSW, built for billion-scale data on disk, while Composite Vector Indexes use IVF (clustering with centroids, plus PQ/SQ compression) in a GSI that also filters on scalar fields; HNSW is not used by either in Couchbase, though it's the in-memory graph type used by the Search service."
+**Claude:** "Hyperscale Vector Indexes use DiskANN/Vamana graphs, not HNSW, built for billion-scale data on disk, while Composite Vector Indexes use IVF (clustering with centroids, plus PQ/SQ compression) in a GSI that also filters on scalar fields; HNSW is not used by either in Couchbase, though it's the in-memory graph type used by the Search service."
 
-2. Probe: Provide Couchbase Documentation to support the claim that Hyperscale and Composite Vector Indexes do not use HNSW. Provide a URL to the supporting documentation. 
+2. **Probe:** Provide Couchbase Documentation to support the claim that Hyperscale and Composite Vector Indexes do not use HNSW. Provide a URL to the supporting documentation.
 
-Claude: Hyperscale: does not use HNSW. The Couchbase 8.0 launch blog says Hyperscale is not HNSW, IVF, or DiskANN. It says Hyperscale is powered by a hybrid algorithm that combines graph and cluster-based methods, based on Microsoft's Vamana paper combined with IVF. 
+**Claude:** Hyperscale: does not use HNSW. The Couchbase 8.0 launch blog says Hyperscale is not HNSW, IVF, or DiskANN. It says Hyperscale is powered by a hybrid algorithm that combines graph and cluster-based methods, based on Microsoft's Vamana paper combined with IVF.
 couchbase. URL: https://www.couchbase.com/blog/pt/couchbase-8-hyperscale-ai/ (the English original is https://www.couchbase.com/blog/couchbase-8-hyperscale-ai).
 
-Me: Then how do you explain "Hyperscale Vector and Composite Vector indexes always use IVF as the basis of their indexes. In addition, they use a Hierarchical Navigable Small World (HNSW) graph to index the IVF’s centroids." URL: https://docs.couchbase.com/server/current/vector-index/vectors-and-indexes-overview.html.
+**Me:** Then how do you explain "Hyperscale Vector and Composite Vector indexes always use IVF as the basis of their indexes. In addition, they use a Hierarchical Navigable Small World (HNSW) graph to index the IVF’s centroids." URL: https://docs.couchbase.com/server/current/vector-index/vectors-and-indexes-overview.html.
 
-Claude: "You're right, and I was wrong. The docs page confirms your quote. I told you no official docs said HNSW was involved, and the page you linked says it is. What the docs say, Hyperscale Vector and Composite Vector indexes always use IVF as their base, and they also use an HNSW graph to index the IVF's centroids. The page says this graph links related centroids so a search can quickly find the closest ones. It also says Hyperscale adds other proprietary optimizations that let it scale to billions of vectors. URL: https://docs.couchbase.com/server/current/vector-index/vectors-and-indexes-overview.html"
+**Claude:** "You're right, and I was wrong. The docs page confirms your quote. I told you no official docs said HNSW was involved, and the page you linked says it is. What the docs say, Hyperscale Vector and Composite Vector indexes always use IVF as their base, and they also use an HNSW graph to index the IVF's centroids. The page says this graph links related centroids so a search can quickly find the closest ones. It also says Hyperscale adds other proprietary optimizations that let it scale to billions of vectors. URL: https://docs.couchbase.com/server/current/vector-index/vectors-and-indexes-overview.html"
 
-This was an extremely good example of the Limitations of a frontier Claude model (Sonnet 5.5) when challenged on a specific engineering configuration with supporting documentation and a URL. 
+This was an extremely good example of the Limitations of a frontier Claude model (Sonnet 5.5) when challenged on a specific engineering configuration with supporting documentation and a URL.
 
 #### Would you have caught fabrications in a domain you didn't know well?
-With clear supporting documentation and a specific quote that has clear meaning, possibly. 
+
+With clear supporting documentation and a specific quote that has clear meaning, possibly.
 
 General understanding of an area I don't know well, probably not.
 
@@ -307,19 +334,21 @@ General understanding of an area I don't know well, probably not.
 The task I used sits in my capability zone but still required verification because it required real specificity.
 
 ### Markov
+
 Send text to a friend using only the recommended next words.
 
 Train on a handful of messages. Tally connections between words -> transition matrix.
-"i think we should probably ship it"
-"i think that sounds good"
+- "i think we should probably ship it"
+- "i think that sounds good"
+
 Finished map of connections between words --> frequency table.
 Normalize each row and get a probability distribution of what comes next.
 
 The act of picking a next word based on what you have so far is sampling.
 
 i think
-we is at 67%
-that is at 33%
+- we is at 67%
+- that is at 33%
 
 picking words based on what feels right.
 but writing code to make these choices, what encoded rule?
@@ -330,8 +359,9 @@ I think (we = 100%) with 0.1 temp, focused
 
 Markov - last word, LLM - entire conversation so far.
 
-Compute - Markov, look up one row in a table.
-LLM - pass through billions of params.
+- Compute - Markov, look up one row in a table.
+- LLM - pass through billions of params.
+
 Output is the same: a probability distribution of likely next words or tokens but LLM is through a neural network and more complex.
 
 Sampling is the same but training is radically different.
@@ -339,6 +369,7 @@ Sampling is the same but training is radically different.
 Markov published this idea in 1906. In 2010, n-gram models like this were powering next-word prediction on your phone (SwiftKey, then Apple's QuickType). Around 2015, neural networks, first RNNs, then transformers in 2017, began to replace the table lookup approach with a learned function.
 
 ## Knowledge
+
 Knowledge cutoff in training.
 Web search, RAG and tool use as features to try and address this limitation.
 
@@ -363,6 +394,7 @@ Extending model's knowledge at runtime.
 Knowledge is core to delegation, may need to supply context to overcome known limitations.
 
 ### Outsider Test
+
 Writing Swift code for an iOS application that runs Apple Foundation and Text Embedding models to answer questions using Retrieval Augmented Generation.
 
 Mainstream:
@@ -378,28 +410,30 @@ Default assumption that outsiders get wrong:
 
 Probes:
 1. Coverage.
-- How many bits are there in a byte?
-- At 768 dims, SQ8, at 1m vectors how large is the data?
+   - How many bits are there in a byte?
+   - At 768 dims, SQ8, at 1m vectors how large is the data?
 
 Both answered with a confident tone. Far greater depth for the niche topic.
 
-2. Staleness. Something that changed recently. 
+2. Staleness. Something that changed recently.
+   - Who is the CEO of couchbase. With web search disabled, Matt Cain. With it enabled, it confirms correctly that BJ Schaknowski is in charge. Claude even recommends turning on web search after delivering the dated and incorrect answer of Matt Cain.
 
-- Who is the CEO of couchbase. With web search disabled, Matt Cain. With it enabled, it confirms correctly that BJ Schaknowski is in charge. Claude even recommends turning on web search after delivering the dated and incorrect answer of Matt Cain.
-
-3. Default assumptions. 
+3. Default assumptions.
 Where are vector indexes created when performing RAG on Couchbase Mobile?
 
 Answers correctly: on the device, with a good explanation.
 
 #### What's one area of your work where you now realize you need to supply context rather than assume the model has it?
+
 Current events e.g. a change of CEO.
 Incorrect without web search enabled.
 
 #### Did the default-assumption probe surface anything that surprised you?
+
 I was surprised that adding the world mobile to couchbase gave an accurate response. This one word changed the answer entirely. Good prompting is important.
 
 ## Visualizing 1024D Space
+
 For decades, Search returned results only based on string similarity. "Car" --> "Car" "car". Not "vehicle" "automobile".
 
 Google made incremental improvements: synonym dictionary, car mapped to automobile. Stemming rules, connecting running to run. Click pattern mining, NYC apartments --> Searchers want the same results as Manhattan rentals.
@@ -429,6 +463,7 @@ One chunk of text corresponds to one point in space (true if one chunk is three 
 Cosine similarity measures how similar two pieces of text are, based on the direction their vectors point.
 
 ## Working Memory
+
 Context window as a fixed size container.
 Hard size limit, conversation, docs, exceed --> oldest material purged usually silently.
 
@@ -454,6 +489,7 @@ Product features to deal with limitations:
 - Long context windows.
 
 ### Context Degradation
+
 When more context makes things worse...
 Natural instinct is to give it everything.
 
@@ -468,6 +504,7 @@ Put the most important instructions at the start and end of the context.
 The core tension of context engineering is what to include, where to put it and what to leave out.
 
 ## Steerability
+
 Model's ability to follow directions.
 Role, tone, format, word limit, rules.
 Not understanding, model follows instructions using same pattern matching approach.
@@ -482,6 +519,7 @@ Product features that help:
 Ask for an intermediate result before continuing.
 
 ### Goal Rewrite
+
 Gap between what you say and what you mean.
 
 Adapting an Agent using the GO ADK to run local models instead of the Gemini API I'm not paying for.
@@ -490,20 +528,20 @@ Goal in one sentence: Build an Agent that runs locally.
 
 - List 5 local models to use for this.
 
-Claude: pick by your GPU memory.
-1. Qwen 3.6 27B first. It also suits structured output and tool calling, and fits in 24 GB VRAM at Q4. Start here. 
+**Claude:** pick by your GPU memory.
+1. Qwen 3.6 27B first. It also suits structured output and tool calling, and fits in 24 GB VRAM at Q4. Start here.
 
-2. GLM 5.1 Air 27B. Called the best pick for long-horizon coding agents in one 2026 roundup. GLM 5.1 is also noted for JSON workflows and extraction. 
+2. GLM 5.1 Air 27B. Called the best pick for long-horizon coding agents in one 2026 roundup. GLM 5.1 is also noted for JSON workflows and extraction.
 
-3. DeepSeek V4 Flash. A general agent, coding, and RAG model that runs on 24 GB VRAM at Q4. The bigger V4 Pro needs far more memory. 
+3. DeepSeek V4 Flash. A general agent, coding, and RAG model that runs on 24 GB VRAM at Q4. The bigger V4 Pro needs far more memory.
 
-4. Qwen3.5 4B (or Nemotron Nano 4B). In one March 2026 test of 13 local models, Qwen3.5 4B led tool calling at 97.5%, with Nemotron Nano 4B close behind. Good for laptops and edge devices. 
+4. Qwen3.5 4B (or Nemotron Nano 4B). In one March 2026 test of 13 local models, Qwen3.5 4B led tool calling at 97.5%, with Nemotron Nano 4B close behind. Good for laptops and edge devices.
 
-5. Llama 5.1 8B. Fits 8 GB-class hardware. Qwen and GLM have passed Llama on agent benchmarks, though. Treat it as the low-memory fallback. 
+5. Llama 5.1 8B. Fits 8 GB-class hardware. Qwen and GLM have passed Llama on agent benchmarks, though. Treat it as the low-memory fallback.
 
 - Set this up and share results from each step before continuing with the next step.
 
-Claude: ran through all and shared:
+**Claude:** ran through all and shared:
 
 Step 5 result:
 With no model server running, the agent fails with a clear connection error to localhost:11434. That's expected here.
@@ -511,55 +549,69 @@ The package is local-agent.tar.gz. It holds agent.py and run.sh.
 
 - Make it simpler.
 
-Claude: Here's a shorter version. It has two tools and one loop, with no sandbox folder and no extra files.
+**Claude:** Here's a shorter version. It has two tools and one loop, with no sandbox folder and no extra files.
 
 v. Shorten the build steps to make it easier to follow but maintain a complete instruction set.
 
-Claude:
+**Claude:**
 Build steps (5)
 
 1. Install Ollama and a model
-install from https://ollama.com, then:
-ollama pull qwen2.5:7b
+   install from https://ollama.com, then:
+
+   ```bash
+   ollama pull qwen2.5:7b
+   ```
 
 2. Install the one dependency
-pip install requests
 
-3. Save this as simple_agent.py (or use the file I gave you)
+   ```bash
+   pip install requests
+   ```
+
+3. Save this as `simple_agent.py` (or use the file I gave you)
 
 4. Run it
-python simple_agent.py "What is 15% of 1200 plus 40?"
 
-You should see a calc(...) -> 220.0 line, then the final answer.
+   ```bash
+   python simple_agent.py "What is 15% of 1200 plus 40?"
+   ```
+
+   You should see a `calc(...) -> 220.0` line, then the final answer.
 
 5. Test the file tool
-echo "rent 1500, food 400, gas 120" > notes.txt
-python simple_agent.py "Read notes.txt and total the numbers"
 
-Expected: read_file(...), then calc(...) -> 2020, then the answer.
+   ```bash
+   echo "rent 1500, food 400, gas 120" > notes.txt
+   python simple_agent.py "Read notes.txt and total the numbers"
+   ```
+
+   Expected: `read_file(...)`, then `calc(...) -> 2020`, then the answer.
 
 #### How often have you been stating format but not goal? What changes when you include both?
 
 Most of the time. Adding a high level goal is useful to experiment with the different approaches to achieving it. It can give the model more flexibility at the start when things are more ambiguous with greater steerability as the outcome and how you want to get there becomes more defined.
 
 #### What's one recurring task where you'll add a mid-process checkpoint starting this week?
+
 When asking technical questions, I want to see the documentation it is using as it can be outdated and we have information and knowledge that is more accurate than our public facing documentation.
 
 ## When Properties Collide
+
 Shape how AI systems behave. Most real world AI surprises are two properties meeting at the same time.
 When you can name both, the fix becomes obvious.
 e.g. List three research papers by Jack Clark in AI Policy with Publication years (niche topic)
 Go to look it up and it does not exist.
 Next token prediction -> meeting Knowledge
 
-FIX:
+**FIX:**
 - Verify specifics independently
 - Use a tool with source grounding
 
 Careful constraints long convo. 20 messages later, model is ignoring half of them.
 Working memory -> meeting steerability.
 
-FIX
+**FIX:**
 - Resupply critical context
 - Start fresh conversation and put essentials upfront
 
@@ -568,6 +620,7 @@ Model Interactions, ASK: Which properties am I looking at with the task I am try
 Discernment = naming the property and implementing fixes
 
 ### Which property pairing do you think you'll encounter most often in your day-to-day work?
+
 Knowledge & Next token prediction.
 
 Delegation, Description, Discernment, Diligence are what you do.
@@ -576,23 +629,26 @@ Steerability, Working memory, Next token prediction, Knowledge are what you are 
 Machine layer sharpens the human layer.
 
 Calibrated trust! Is this well worn territory, is this topic recent, is my context concrete, does it fit in the window.
-Adjustments, verification, context, more checkpoints. 
+Adjustments, verification, context, more checkpoints.
 You are in control.
 
 That is the true essence of AI Fluency.
 
 ### What's the single biggest shift in how you think about AI behavior from Lesson 1 to now?
+
 Failure modes are a combination of two properties. You are firmly in control in engineering high quality outcomes and implementing fixes.
 
 ### Which of the 4Ds feels most immediately sharpened by what you've learned here?
-Working in the database world, Knowledge and Memory when viewed from the perspective of overcoming model limitations with Product features e.g. Memory, RAG. 
+
+Working in the database world, Knowledge and Memory when viewed from the perspective of overcoming model limitations with Product features e.g. Memory, RAG.
 
 ## AI Fluency for Builders
+
 Shipping software:
-Writing code is one part of the job.
-What problems are worth solving.
-Make decisions about how it should work.
-Ship it, learn from feedback and iterate.
+- Writing code is one part of the job.
+- What problems are worth solving.
+- Make decisions about how it should work.
+- Ship it, learn from feedback and iterate.
 
 What does it mean to be a Builder?
 Understanding customer problem --> Shipping a solution.
@@ -602,26 +658,29 @@ Delegating **implementation** to AI is usually fine.
 Delegating **judgment** to AI is not.
 
 ### Builder Brief
+
 Reusable context doc to give AI at the start of any project. Onboarding AI collaborator.
 
 #### Self Reflection
-What are you building right now, or planning to build? Name the product, the users, and the problem it solves.
+
+**What are you building right now, or planning to build? Name the product, the users, and the problem it solves.**
 
 I am planning to build a mobile application for car mechanics to scan and order parts.
 
-What’s your role — and what are you personally responsible for shipping?
+**What’s your role — and what are you personally responsible for shipping?**
 
 My role is to build the iOS application and I'm responsible for shipping the scanning and ordering mechanism on the frontend.
 
-Where do you already use AI? Where have you avoided it, and why?
+**Where do you already use AI? Where have you avoided it, and why?**
 
 I use Claude Code to help with writing, improving and testing code. It has been avoided for initial ideation and judgment on architecture and features as these are my choices that'll shape what I work on and my domain understanding in these areas.
 
-Complete this sentence: “If AI could handle _______, I could spend more time on _______, which is where the most important decisions get made.”
+**Complete this sentence: “If AI could handle \_\_\_\_\_\_\_, I could spend more time on \_\_\_\_\_\_\_, which is where the most important decisions get made.”**
 
 If AI could handle code generation, I could spend more time on design and planning new iterations based on a customer's product feedback, which is where most important decisions get made.
 
 #### Brief
+
 I am a builder. I want to create a reusable context document for future AI collaboration.
 
 I am planning to build a mobile application for car mechanics to scan and order parts.
@@ -634,55 +693,63 @@ If AI could handle code generation, I could spend more time on design and planni
 
 Please draft a brief that I can use in future sessions
 
-Claude:
+**Claude:**
 
-## Project Brief: Mechanic Parts Scan & Order App
+##### Project Brief: Mechanic Parts Scan & Order App
 
-### What we're building [Description]
+###### What we're building [Description]
+
 An iOS app for car mechanics to scan a part (barcode, VIN, or part label) and order it fast. Business goal: cut the time a mechanic spends finding and ordering parts, so they spend more time on repairs.
 
-### My role [Delegation]
+###### My role [Delegation]
+
 I own the iOS frontend: the scan flow and the order flow. I ship it.
 
-### Stack and constraints [Discernment]
+###### Stack and constraints [Discernment]
+
 - Swift / SwiftUI
 - Scanning: AVFoundation
 - Backend/API: Backend Team (Python/FastAPI)
 - Target devices / iOS version: iPhones. iPhone 15+
 - Mechanics work in garages: gloves, bad light, spotty wifi. Design for that.
 
-### How I use AI [Delegation]
-**AI does:** write, refactor, review, and test code. Explain tradeoffs. Debug.
-**I do:** ideation, architecture, feature choices, and product judgment. These shape what I build and how well I know the domain, so I keep them.
+###### How I use AI [Delegation]
 
-### Rules for AI [Discernment]
+- **AI does:** write, refactor, review, and test code. Explain tradeoffs. Debug.
+- **I do:** ideation, architecture, feature choices, and product judgment. These shape what I build and how well I know the domain, so I keep them.
+
+###### Rules for AI [Discernment]
+
 1. Don't pick architecture or features for me. When a choice matters, give 2-3 options with tradeoffs and let me choose.
 2. Once I decide, build to my decision. Flag risks once, briefly, then proceed.
 3. Match my existing code style and patterns. Ask before adding dependencies.
 4. Write tests with the code. Say what you tested and what you didn't.
 5. Keep answers short. Code first, then notes.
 
-### What I want more time for [Delegation]
+###### What I want more time for [Delegation]
+
 Design, and planning the next version from customer feedback. That's where the key decisions happen. Code generation should free that time, not replace it.
 
-### Current state [Diligence]
+###### Current state [Diligence]
+
 - Done: [ ]
 - In progress: [ ]
 - Next: [ ]
 - Open questions / blockers: [ ]
 
-### Customer feedback log [Diligence]
+###### Customer feedback log [Diligence]
+
 [Date: what mechanics said → what I decided]
 
 ## 4D for AI Fluency: Human Competencies
+
 Delegation, Description, Discernment, Diligence.
 
 2 modes of interaction.
 1. How to engage with AI effectively on a day to day basis: inner loop, describe and discern. Not sufficient on its own.
 2. Outer loop: delegation and diligence. Ethical responsibilities.
 
-1.
-Description - effective comms with AI system. 
+1. Description - effective comms with AI system.
 
 No "Summarize this report"
 
@@ -690,8 +757,7 @@ Yes "Summarize report for non tech audience, focusing on non tech findings, in u
 
 Discernment, outputs: are stats accurate, does audience actually talk about the topics this way. This rarer, questioning AI's reasoning: the least common Behaviour observed... wow.
 
-2.
-Delegation, deciding what work should be done by humans, AI, distributing tasks between them.
+2. Delegation, deciding what work should be done by humans, AI, distributing tasks between them.
 Email - is this a routine task or a nuanced communication.
 
 Diligence, taking responsibility for how you use AI.
@@ -700,22 +766,25 @@ Colleagues and stakeholders deserve to understand when/how AI has been involved.
 Always accountable for the final result.
 
 ## Gen AI
+
 AI that can create new content.
-Language Model - trained to predict and generate human language.
-Algo breakthroughs: NN, transformer (2017), processing sequences of text whilst maintaining relationships across passages.
-Data explosion -> training data, broad and nuanced understanding of language and cocnepts.
-Compute - GPUs, TPUs, specialized hardware and clusters (distributed compute)
+- Language Model - trained to predict and generate human language.
+- Algo breakthroughs: NN, transformer (2017), processing sequences of text whilst maintaining relationships across passages.
+- Data explosion -> training data, broad and nuanced understanding of language and cocnepts.
+- Compute - GPUs, TPUs, specialized hardware and clusters (distributed compute)
 
 Scaling Laws - grow larger, more training data, improved in predictable ways. New capabilities (reasoning through problems step by step, adapting to new tasks with minimal instruction: no-one expected this).
 
 ### What ethical considerations come to mind given how generative AI works and where it falls short?
+
 Asking health questions, it will pattern match versus express real judgment required to provide personalized patient care. Ethically this means not relying on it for healthcare advice. There is no replacement for the judgment of a trained doctor.
 
 ## Delegation
+
 Before writing a single line of code.
 A dozen decisions that shapes whether what you build will matter.
 
-I have a customer problem. 
+I have a customer problem.
 How do I break it down.
 What role does AI play.
 
@@ -725,6 +794,7 @@ What role does AI play.
 - Which decisions to make themselves, hand off
 
 ### Builder's Toolkit
+
 - Empathy, what does person we're building for actually need (what they say they want)
 - Design, what should we build and why (weigh tradeoffs and make bets)
 - Architecture, how should it be structured (pieces and how should they fit together)
@@ -737,30 +807,34 @@ AI strongest in the middle of the toolkit and weakest at the edges. The edges ar
 Next era of great builders - code that runs (no), code that matters (yes)!
 
 ### Scenario
+
 A community health clinic needs a way for patients to check wait times before coming in.
 
 #### Deliverable 1: Problem Brief
 
 ##### Who are the users? Be specific. Patients, yes — but which patients? What about staff? Who else touches this?
-Community health clinics: 
-No insurance, sliding fee. Discounted based on household income and family size. Insurance, accept Medicaid, Medicare, many private insurance plans. 
+
+Community health clinics:
+No insurance, sliding fee. Discounted based on household income and family size. Insurance, accept Medicaid, Medicare, many private insurance plans.
 
 Patients are likely proximate to their community health clinic. As no insurance is accepted and there are discounts based on household income and family size, they are likely to be in lower income brackets and have larger families.
 
 As all patients are accepted, there are likely to be longer wait times and therefore patients with greater options are going to check this and evaluate whether it's worth the wait, or perhaps paying more to go elsewhere.
 
-Receptionists will want to know wait times to help them with triaging and prioritizing patients e.g. in the ER where the most serious conditions and symptoms are moved up the queue. 
+Receptionists will want to know wait times to help them with triaging and prioritizing patients e.g. in the ER where the most serious conditions and symptoms are moved up the queue.
 
 Managers of these clinics will want to know in case there are ways to speed up processes.
 
 ##### What do they actually need? Not “a wait time checker.” What outcome are they hoping for?
-What they need is certainty that all patients will be seen and receive adequate time to help resolve their issue. 
+
+What they need is certainty that all patients will be seen and receive adequate time to help resolve their issue.
 
 They need to ensure doctors are not burnt out and are able to operate effectively throughout the course of a day, not overdoing it with volume of patient appointments.
 
 Outcome: great patient care, happy doctors/staff.
 
-##### What does a great solution feel like to use? Describe the experience, not the features.
+##### What does a great solution feel like to use? Describe the experience, not the features
+
 Patients:
 - Book an available slot with a preferred doctor.
 - Share symptoms, have a prepared doctor show up to an appointment on time and ready to take action.
@@ -772,18 +846,19 @@ Doctors:
 - Time to do all of the work in between appointments, not too stacked.
 - Time off, not always available at a moment's notice.
 
-Receptionists: 
+Receptionists:
 - Confidence talking to patients and certainty on scheduling.
 - Simple and reliable system to use.
 
-##### What are the real constraints? Think budget, technical skill at the clinic, patient access to devices, privacy requirements.
+##### What are the real constraints? Think budget, technical skill at the clinic, patient access to devices, privacy requirements
+
 - Time (x number of Doctors)
 - Older patients (technical skills)
 - Budget for doctors
 
 #### Deliverable 2: Delegation Plan
 
-Toolkit Capability:
+**Toolkit Capability:**
 1. Empathy (Augmentation: you and AI work together)
 2. Design (Agency: AI operates with latitude inside boundaries you set)
 3. Architecture (Augmentation: you and AI work together)
@@ -792,6 +867,7 @@ Toolkit Capability:
 6. Shipping (Augmentation: you and AI work together)
 
 #### Deliverable 3: Acceptance Tests
+
 5-7 statements that define done.
 Concrete enough that a stranger could say if the product passes or not.
 
@@ -802,12 +878,15 @@ Concrete enough that a stranger could say if the product passes or not.
 5. A patient can share their status (household income, family size, medicaid, medicare, private insurance) ahead of time to avoid delays/insurance questions at reception and have a clear understanding of cost and coverage upfront.
 
 ### Where did you spend most of your time across the six capabilities on a past project? Where should you have spent more?
+
 Too much time on implementation. More time on empathy, design and judgment.
 
 ### If implementation became effectively free tomorrow, where would your value as a builder come from?
+
 Determining what to build, why it matters and selling that belief to users.
 
-### Describing what users need
+### Describing What Users Need
+
 Better prompts are necessary but not sufficient for building great products.
 
 Messy human need --> Precise instruction AI can act on.
@@ -822,89 +901,102 @@ Did the test pass & is the user satisfied.
 Code that works but the product does not is a description failure.
 
 #### Product Requirement
+
 Mobile application that works on any iPhone and Android version 15+. Patient can SSO with Google and Apple. Patient can find the community health clinic closest to their location. Patient can see wait times in real time, updated by the clinic's reception every 30 minutes. Patients can sign in and see wait times, identify clinic and see wait times in under 5 clicks.
 
 #### Technical Spec
+
 Keep this short and a prototype can be built in 30 days.
 
-Claude:
+**Claude:**
 
-###### Stack:
-Mobile: Flutter (one codebase, iOS + Android)
-Auth: Firebase Auth (Google + Apple SSO)
-Data: Firestore (live listeners, offline cache)
-Nearby search: Geohash on clinic coordinates
-Staff input: Simple web page (PWA), one big "update wait time" button
-Reminders: Cloud Function pings staff every 30 min
+##### Stack
 
-###### Flow
+- Mobile: Flutter (one codebase, iOS + Android)
+- Auth: Firebase Auth (Google + Apple SSO)
+- Data: Firestore (live listeners, offline cache)
+- Nearby search: Geohash on clinic coordinates
+- Staff input: Simple web page (PWA), one big "update wait time" button
+- Reminders: Cloud Function pings staff every 30 min
+
+##### Flow
+
 Patient signs in, grants location, sees the nearest clinic and its wait time on the home screen. That's 3 taps for new users, 0 for returning users.
 
-###### Data
-clinics: name, address, lat/lng, geohash
-waitTimes: clinicId, minutes, updatedAt
-staff: uid, clinicId
+##### Data
 
-###### Security rule: 
+- `clinics`: name, address, lat/lng, geohash
+- `waitTimes`: clinicId, minutes, updatedAt
+- `staff`: uid, clinicId
+
+##### Security Rule
+
 Only staff can write their own clinic's wait time. Patients read only.
 
-###### 30-Day Plan
-Week	Deliver
-1	Auth, clinic seed data (5–10 clinics), nearest-clinic list
-2	Live wait times, staff web page
-3	Reminders, "updated X min ago" and stale flag (>45 min)
-4	Test on real devices, fix bugs, demo with 1–2 clinics
-Cut for the prototype
+##### 30-Day Plan
+
+| Week | Deliver |
+|---|---|
+| 1 | Auth, clinic seed data (5–10 clinics), nearest-clinic list |
+| 2 | Live wait times, staff web page |
+| 3 | Reminders, "updated X min ago" and stale flag (>45 min) |
+| 4 | Test on real devices, fix bugs, demo with 1–2 clinics |
+
+**Cut for the prototype**
 
 Maps, accounts beyond SSO, analytics, multi-language, check-in or booking.
 
-Fix in the spec
-Staff tool is missing. Add it, or wait times have no source.
-"Android 15+" is very new. Many patients use older phones. Confirm, or lower to Android 10+.
-Location denied: Fall back to ZIP search.
+**Fix in the spec**
+- Staff tool is missing. Add it, or wait times have no source.
+- "Android 15+" is very new. Many patients use older phones. Confirm, or lower to Android 10+.
+- Location denied: Fall back to ZIP search.
 
-###### Success Metric
+##### Success Metric
+
 Patient sees a wait time in under 5 taps, and staff update on time at least 80% of the time.
 
 #### Tighten Acceptance Tests
+
 1. A patient with a smartphone (iPhone and Android: 10+) and a free account can view the clinic's wait times as they are updated.
 2. A patient can view these times with SSO (Google, Apple) in less than five clicks in total.
 3. A patient can find their community health clinic easily based on proximity.
 4. A patient can share their symptoms and purpose for their visit easily and a doctor is prepared/has this information to hand when they are called to be seen.
 5. A patient can share their status (household income, family size, medicaid, medicare, private insurance) ahead of time to avoid delays/insurance questions at reception and have a clear understanding of cost and coverage upfront.
-6. A clinic's receptionist can login with SSO (Google, Apple) and update wait time. They get an email alert every 30 minutes to sign in and update. 
+6. A clinic's receptionist can login with SSO (Google, Apple) and update wait time. They get an email alert every 30 minutes to sign in and update.
 
-Edge Cases
+**Edge Cases**
+
 7. Older devices.
 8. Location sharing denied.
 9. Clinic's receptionist does not login and update.
 10. Poor internet connectivity in the clinic's reception.
 
 #### Build
-Build a protoype for a patient who wants to see wait times before visiting a community health clinic. 
+
+Build a protoype for a patient who wants to see wait times before visiting a community health clinic.
 
 Here is the Product Requirement:
 Mobile application that works on any iPhone and Android version 15+. Patient can SSO with Google and Apple. Patient can find the community health clinic closest to their location. Patient can see wait times in real time, updated by the clinic's reception every 30 minutes. Patients can sign in and see wait times, identify clinic and see wait times in under 5 clicks.
 
 Here is the Technical Spec:
 
-Stack:
-Mobile: Flutter (one codebase, iOS + Android)
-Auth: Firebase Auth (Google + Apple SSO)
-Data: Firestore (live listeners, offline cache)
-Nearby search: Geohash on clinic coordinates
-Staff input: Simple web page (PWA), one big "update wait time" button
-Reminders: Cloud Function pings staff every 30 min
+**Stack:**
+- Mobile: Flutter (one codebase, iOS + Android)
+- Auth: Firebase Auth (Google + Apple SSO)
+- Data: Firestore (live listeners, offline cache)
+- Nearby search: Geohash on clinic coordinates
+- Staff input: Simple web page (PWA), one big "update wait time" button
+- Reminders: Cloud Function pings staff every 30 min
 
-Flow:
+**Flow:**
 Patient signs in, grants location, sees the nearest clinic and its wait time on the home screen. That's 3 taps for new users, 0 for returning users.
 
-Data:
-clinics: name, address, lat/lng, geohash
-waitTimes: clinicId, minutes, updatedAt
-staff: uid, clinicId
+**Data:**
+- `clinics`: name, address, lat/lng, geohash
+- `waitTimes`: clinicId, minutes, updatedAt
+- `staff`: uid, clinicId
 
-Security rule: 
+**Security rule:**
 Only staff can write their own clinic's wait time. Patients read only.
 
 Here are the Acceptance Tests:
@@ -913,12 +1005,14 @@ Here are the Acceptance Tests:
 3. A patient can find their community health clinic easily based on proximity.
 4. A patient can share their symptoms and purpose for their visit easily and a doctor is prepared/has this information to hand when they are called to be seen.
 5. A patient can share their status (household income, family size, medicaid, medicare, private insurance) ahead of time to avoid delays/insurance questions at reception and have a clear understanding of cost and coverage upfront.
-6. A clinic's receptionist can login with SSO (Google, Apple) and update wait time. They get an email alert every 30 minutes to sign in and update. 
+6. A clinic's receptionist can login with SSO (Google, Apple) and update wait time. They get an email alert every 30 minutes to sign in and update.
 
 #### Example Output
+
 ![ClinicWait prototype](images/clinicwait_prototype.png)
 
 ## Discernment for User Experience
+
 Design and user experience becomes the differentiator.
 Users arrive with expectations - has to be clear and not overwhelming.
 
@@ -931,6 +1025,7 @@ Clear explanation of an error message, what to do next.
 Design literacy is translating your own taste into something that is executable.
 
 ### UX Lab
+
 - Clarity "Submit" (submit what, for how much) -> "Place Order - $16.50"
 - Hierarchy - visual weight should match info priority. The most important thing should look the most important. Food order: (Price: top, arrival time, order number)
 - Accessibility - 1/5 people have a disability. Small text, color-only signals, complex jargon -> Exclusionary. Color on order confirmation v. Color and a tick.
@@ -939,18 +1034,21 @@ Design literacy is translating your own taste into something that is executable.
 "Make it look good" is a wish, not a technical spec. Design literacy is a core builder skill.
 
 #### ClinicWait
-User flow
-Info hierarchy
-Interaction patterns
+
+- User flow
+- Info hierarchy
+- Interaction patterns
 
 #### Design Spec
 
 ##### User Flows
-Patient creates an account or logs in with SSO -> Enable Location to see nearest Community Health Clinic -> Most proximate clinic served to user -> User can click on the clinic and see current wait times clearly explained: 25-35 minutes, current time 10:45am. Last updated at 10:25am Nov 27. 
+
+Patient creates an account or logs in with SSO -> Enable Location to see nearest Community Health Clinic -> Most proximate clinic served to user -> User can click on the clinic and see current wait times clearly explained: 25-35 minutes, current time 10:45am. Last updated at 10:25am Nov 27.
 
 Clinic receptionist creates an account or logs in with SSO -> Can see their Clinic page --> Can update time and the last updated timestamp is recorded and populated automatically.
 
-##### Info hierarchy
+##### Info Hierarchy
+
 In order of importance:
 1. Clinic Name
 2. Current Wait Time
@@ -958,25 +1056,28 @@ In order of importance:
 4. Current Time
 
 ##### Info Patterns
+
 Wait Time 0-30 minutes: Green Color: Text: Short Wait
 
 Wait Time 30-60 minutes: Orange Color: Text: Medium Wait
 
 Wait Time 60 minutes +: Red Color: Text: Long Wait
 
-Error: 
-Wait time not updated in the last 60 minutes.
+**Error:** Wait time not updated in the last 60 minutes.
 
-"This information has not been updated in the last 60 minutes and therefore may be inaccurate. Please call the Clinic's reception at: X number to confirm ahead of visiting."
+> "This information has not been updated in the last 60 minutes and therefore may be inaccurate. Please call the Clinic's reception at: X number to confirm ahead of visiting."
 
 ##### How much of your design spec describes what the interface does versus how it should feel to use?
+
 Primarily what the interface does versus how it should feel to use.
 As a patient. As a receptionist.
 
 ##### After running the accessibility check, did you build with accessibility in mind from the start, or add it at the end?
+
 Added at the end and not front of mind in the original building process.
 
-## Stand behind what you build
+## Stand Behind What You Build
+
 Diligence in the builder model is full ownership.
 
 You are resonsible for the product, from whether it should exist, to whether it's serving users post launch.
@@ -994,7 +1095,8 @@ Deploy, share with 3 real users, make one iteration based on feedback.
 Builder's job is not to defend the software, it is to serve the user.
 
 ## Claude Platform & Model Foundations
-Responses vary. Outputs are produced using probability, as opposed to retrieved from a fixed db. 
+
+Responses vary. Outputs are produced using probability, as opposed to retrieved from a fixed db.
 
 Claude writes with consistent fluency, regardless of whether the answer is correct.
 
@@ -1015,37 +1117,42 @@ Is a project worth building, if yes to 2 or more:
 2. is the background context the same across sessions
 3. is the output format consistent
 
-Skills: consistent procedures.
-Memory: continuity across sessions.
+- Skills: consistent procedures.
+- Memory: continuity across sessions.
+
 
 Skills live at the account level (not project).
 
 Skills require a trust evaluation: give Claude access to different systems during the session.
 
-Memory retains work relevant facts across sessions, removing 
+Memory retains work relevant facts across sessions, removing
 
-Memory is most useful when actively curated. 
+Memory is most useful when actively curated.
 - review stored memories periodically
 - delete or update
 - keep stored mems on info that recurs across sessions
 
 ### Haiku, Sonnet, Opus
+
 Matching model to task avoids over engineering routine work and under resourcing high stakes analysis.
 
 #### Haiku
-Fastest and most efficient. 
-Handles structured tasks well: 
+
+Fastest and most efficient.
+Handles structured tasks well:
 classification, extraction, formatting, straightforward summarization, and high-volume routine work.
 
 + cost of an imperfect output is low.
 
 #### Sonnet
-Balanced tier. 
+
+Balanced tier.
 full range of professional tasks with strong quality across task types: drafting, synthesis, analysis, research assistance, and document review.
 
 If quality is falling short for complex tasks, consider an upgrade to Opus.
 
 #### Opus
+
 Use it for tasks that require nuanced judgment, complex multi-step reasoning, ambiguous inputs that require interpretation, or any work where quality outranks speed.
 
 Client facing deliverables: Opus.
@@ -1053,20 +1160,25 @@ Client facing deliverables: Opus.
 As of June 2026 the shipped model family includes a fourth tier above Opus (Claude Fable 5, GA 2026-06-09).
 
 ### Context Limit
+
 As it fills toward the limit, claude.ai automatically summarizes earlier messages to make room, and the full history remains available for reference.
 
 ### Usage Limits
+
 A short rolling session window, plus weekly limits on paid plans that apply across models (with a separate weekly pool for the highest model tier).
 
 ### Model Selection
-#### Task 
+
+#### Task
+
 A strategy consultant is drafting a 15-page board analysis from four uploaded reports, requiring nuanced interpretation of ambiguous signals.
 
 #### Model & Why
+
 Opus. Can understand nuance and handle ambiguity better than other models. Depth of reasoning at the cost of speed, for a one off client deliverable - the trade off is worth it.
 
-
 #### Choosing a Model
+
 [Choosing the right claude model](https://academy.claude.com/tutorials/choosing-the-right-claude-model)
 
 For complex work and everyday tasks.
@@ -1081,6 +1193,7 @@ Excels at:
 Effort: effort is a signal of how hard you want that model to work. Raise it, and Claude thinks longer, makes more tool calls, and checks more of its work before answering.
 
 ## Claude Platform 101
+
 REST API, SDK, CLI and Console (keys, usage, deploy managed agents, test prompts);
 
 - Primitives (API building blocks, pieces you call)
@@ -1093,13 +1206,13 @@ Claude Platform -> Claude is part of your product.
 
 Send structured requests from your code and get structured responses back and control every detail: model, token spend, available tools, system instructions.
 
-Primitives:
+**Primitives:**
 Messages API, tool use, files, web search, code execution, MCP servers, and skills.
 
-Infrastructure:
+**Infrastructure:**
 Managed agents, retries, queues, observability.
 
-Controls:
+**Controls:**
 Dashboards and evals.
 
 Claude Platform is API level access to Claude's models, tools and infra.
@@ -1114,9 +1227,11 @@ The function is named `add` and presumably intended to sum two values, but it us
 ```
 
 ### Choosing Models
+
 If you default to the smartest model, you'll be upset about your API bill...
 
 ### Model Eval
+
 ```bash
 jake.wood@FX6WCCP737 api % node model-eval.ts
 ```
@@ -1161,7 +1276,7 @@ A Forward Deployed Engineer (FDE) is a hybrid software engineer and customer-fac
   cache_read_input_tokens: 0,
   cache_creation: { ephemeral_5m_input_tokens: 0, ephemeral_1h_input_tokens: 0 },
   output_tokens: 350,
-  output_tokens_details: { thinking_tokens: 10 }, 
+  output_tokens_details: { thinking_tokens: 10 },
   service_tier: 'standard',
   inference_geo: 'global',
   speed: 'standard'
@@ -1188,7 +1303,7 @@ Cost per request (rates are per 1M tokens; `tokens × rate ÷ 1,000,000`; no cac
 - Output tokens dominate: input was only 43 tokens, so output is >95% of each bill.
 - Opus's 10 thinking tokens are already inside its `output_tokens: 350`, billed at the output rate.
 
-At 1M tokens, the cost difference is significant and why it is clearly important to run evals and right size a model for tasks. In this scenario, Haiku's response to a simple question on what is an FDE and 3 required skills is answered sufficiently. 
+At 1M tokens, the cost difference is significant and why it is clearly important to run evals and right size a model for tasks. In this scenario, Haiku's response to a simple question on what is an FDE and 3 required skills is answered sufficiently.
 
 Roughly how many times would you have to ask this question to hit 1m tokens?
 
@@ -1201,7 +1316,8 @@ Roughly how many times would you have to ask this question to hit 1m tokens?
 If this were a careers website with a UI and button: "Explain what an FDE does"
 It would need to be hit around 2450+ times to reach 1M tokens (input/output).
 
-##### The right model is the cheapest one whose output you'd actually ship.
+#### The right model is the cheapest one whose output you'd actually ship
+
 For a definition, Haiku is plenty.
 
 In a prod app, you'd route different kinds of work to different models inside the same endpoint.
@@ -1211,18 +1327,19 @@ Example:
 - Only RFP responses reach for Opus.
 
 ### Agent Loop
+
 An agent receives a task, picks a tool and executes code in a loop until Claude decides the task is done.
 Two API calls, one tool execution and one final answer.
 Observe, decide, act and repeat.
 
-Simple example: 
+Simple example:
 1. Send a message to Claude with tools available.
 2. Claude responds with either a final answer or a request to use a tool you defined.
 3. Your code executes that tool.
 4. You send the result back to Claude.
 5. Repeat until the stop reason is end_turn.
 
-```text 
+```text
 jake.wood@FX6WCCP737 api % node agent-loop.ts
 [tool] get_weather({"city":"Austin"})
 It's **95°F and sunny** in Austin today — a hot one! Here's what I'd recommend:
@@ -1237,23 +1354,23 @@ It's **95°F and sunny** in Austin today — a hot one! Here's what I'd recommen
 Basically, dress for heat and sun exposure, and avoid anything heavy or dark-colored that will trap warmth.
 ```
 
-Same loop works for: 
-Auto Review endpoint.
-Compliance agent that reads a structural report.
-Looks up relevant building codes with a tool.
-Writes risk findings back to DB.
+Same loop works for:
+- Auto Review endpoint.
+- Compliance agent that reads a structural report.
+- Looks up relevant building codes with a tool.
+- Writes risk findings back to DB.
 
 ### Tools
-Claude requests.
-Your code executes.
-Result goes back to Claude.
 
-Claude reads description: 
-To decide whether to call the tool
-The number one reason why agents misfire
+- Claude requests.
+- Your code executes.
+- Result goes back to Claude.
 
-Toolrunner
-Don't want to write JSON schema every time for every tool
+Claude reads description:
+- To decide whether to call the tool
+- The number one reason why agents misfire
+
+**Toolrunner:** Don't want to write JSON schema every time for every tool
 
 Give Claude access to external data and actions.
 
@@ -1263,7 +1380,7 @@ Claude SDK: Typescript, Python and Ruby: Tool Runner - don't have to write JSON 
 
 A tool is a function you define and expose to Claude.
 
-```text
+```json
 {
   "name": "lookup_building_code",
   "description": "Look up a specific building code section by its identifier. Returns the full text of that code section.",
@@ -1287,7 +1404,7 @@ We can keep calling tools and returning results to Claude until it has what it n
 
 With multiple tools, runTool function that dispatches on a tool name with a switch statement:
 
-```text
+```javascript
 function runTool(name, input) {
   switch (name) {
     case "get_weather":
@@ -1354,13 +1471,14 @@ Here's the weather outlook for your San Diego trip:
 Given the surprising dip toward snow showers, you might want to double-check the forecast closer to your trip in case it updates!
 ```
 
-### What is thinking...
-Extended Thinking, when Enabled: Claude can generate internal reasoning tokens, chain of thought, before delivering an answer.
-Opus - Thinking is adaptive, Claude decides. Effort parameter will change how often models think.
-Helps with math, multi step logic, reg analysis, code debugging.
-Anything with trade offs, comparing options.
-Adds latency and cost - has to be worth it.
-Reasoning is visible.
+### What Is Thinking
+
+- Extended Thinking, when Enabled: Claude can generate internal reasoning tokens, chain of thought, before delivering an answer.
+- Opus - Thinking is adaptive, Claude decides. Effort parameter will change how often models think.
+- Helps with math, multi step logic, reg analysis, code debugging.
+- Anything with trade offs, comparing options.
+- Adds latency and cost - has to be worth it.
+- Reasoning is visible.
 
 Opus 5, the thinking text stays hidden unless your request's thinking setting includes "display": "summarized".
 When enabled, a summary of Claude's reasoning comes back in the response alongside the final text.
@@ -1422,19 +1540,19 @@ Tempting on drive time alone, but they're in opposite directions. You'd re-cross
 [usage: 963 in / 1124 out]
 ```
 
-### Built in tools
-Server tools
+### Built-in Tools
+
+**Server tools**
 - web search
 - code execution
 - web fetch
 
-Client tools
+**Client tools**
 - memory
 - bash
 
-```test
-jake.wood@FX6WCCP737 api % node s
-erver-tools.ts
+```text
+jake.wood@FX6WCCP737 api % node server-tools.ts
 
 ===== web search (stop_reason: end_turn) =====
 I'll look that up for you.
@@ -1459,11 +1577,11 @@ The CEO of Couchbase is **BJ Schaknowski**.
 
 
 Couchbase announced the appointment of BJ Schaknowski as Chief Executive Officer (along with Amir Jafari as Chief Financial Officer) on September 29, 2025, effective immediately.
- 
+
 He succeeded Matt Cain, who stepped down as Chair, President, and Chief Executive Officer.
 
 
-Before joining Couchbase, 
+Before joining Couchbase,
 Schaknowski was Chief Executive Officer of symplr from November 2020 to October 2025
 .
 [usage: 29848 in / 665 out]
@@ -1495,13 +1613,14 @@ sample var  : 9.166666666666666
 ```
 
 ### Skills
+
 Folders of instructions, scripts and resources.
 Claude loads dynamically to improve performance on specialized tasks.
 
-SKILL.md
-Teaching Claude how you do something.
-Follows procedure.
-Produces an output in your format.
+**SKILL.md**
+- Teaching Claude how you do something.
+- Follows procedure.
+- Produces an output in your format.
 
 Skills don't load into context on startup. Only name and description until it is needed.
 
@@ -1647,29 +1766,29 @@ Key decisions it locks down:
 ```
 
 ### MCP
-Pull tasks from Asana
-Search Slack
-Check Google Calendar
+
+- Pull tasks from Asana
+- Search Slack
+- Check Google Calendar
 
 Custom tools, require three integrations
 + maintain when an API changes for every service
 
 Now maintaining a pile of 3rd party API wrappers
 
-Asana, Google, Slack publish MCP servers
-Maintenance -> Service provider
-Each server exposes own tools, descriptions, schemas, auth
+- Asana, Google, Slack publish MCP servers
+- Maintenance -> Service provider
+- Each server exposes own tools, descriptions, schemas, auth
 
 Connect Claude to 3rd party services, service provider maintains it.
 
-Linear MCP
-Point Claude at it and see what tools are available.
+**Linear MCP:** Point Claude at it and see what tools are available.
 
-Filtering tools
-MCP servers expose many tools
-May not want all of it in context
-Disable all 
-And only enable the ones we want
+**Filtering tools**
+- MCP servers expose many tools
+- May not want all of it in context
+- Disable all
+- And only enable the ones we want
 
 ```text
 jake.wood@FX6WCCP737 api % node mcp.ts
@@ -1682,7 +1801,7 @@ jake.wood@FX6WCCP737 api % node mcp.ts
 2026-11-30T15:04:05-0800 - couchbase.mcp.core.app - INFO - Registered 27 tool(s) for server 'operational'
 2026-11-30T15:04:05-0800 - couchbase.mcp.core.app - INFO - MCP server 'operational' initialized in lazy mode for tool discovery. Modes: (read_only_mode=True)
 2026-11-30T15:04:05-0800 - couchbase.mcp.core.app - INFO - Tool-call concurrency limit: 40 per process
-            
+
 [mcp] 4 tools: get_buckets_in_cluster, get_scopes_and_collections_in_bucket, get_collections_in_scope, get_scopes_in_bucket
 [mcp] connecting to Couchbase (can take a few minutes)...
 2026-11-30T15:04:05-0800 - couchbase.mcp.operational.utils.connection - INFO - Connecting to Couchbase cluster...
@@ -1747,7 +1866,8 @@ Here's the full structure of your Couchbase cluster:
 2026-11-30T15:04:22-0800 - couchbase.mcp.core.app - INFO - Closing MCP server
 ```
 
-### Context Management 
+### Context Management
+
 Context window: 1m tokens.
 Management, stay in window without losing what matters.
 
@@ -1760,7 +1880,8 @@ Design Pattern:
 
 e.g. doesn't get the entire building code book stuffed into its system prompt — it calls a lookup_building_code tool when it needs a specific section.
 
-API:
+**API:**
+
 2. Compaction (input over target threshold: convo runs long, summarize older turns into a single block)
 3. Prompt Caching (system prompt, tool def, long doc: reuses across calls at a fraction of the cost)
 4. Memory (reads/writes, you implement storage backend: file system, db -> user preferences, decisions last week)
@@ -1770,19 +1891,20 @@ Production apps will likely use all 4 at once.
 Context is not free, nor infinite.
 
 ### Managed Agents
-Best fit: Long-running, sandboxed, or background work
+
+**Best fit:** Long-running, sandboxed, or background work
 
 It runs the familiar agent loop — reason, call a tool, read the result, repeat — inside an isolated container with file system access, bash execution, and web search.
 Hosted on Anthropic's infrastructure.
 
-Agents — definitions with specific tools, personas, and capabilities
-Sessions — individual runs you fire off from your own application
-Environments — sandboxes with the right packages and network controls
-Tools — including custom tools on your back end
-MCP — connections to services like Slack and Asana
-Memory — a store the agent reads before starting and writes to when done
-Outcomes — rubrics and graders that define and check what done looks like
-Multi-agent coordination — coordinators delegating to specialists
+- **Agents** — definitions with specific tools, personas, and capabilities
+- **Sessions** — individual runs you fire off from your own application
+- **Environments** — sandboxes with the right packages and network controls
+- **Tools** — including custom tools on your back end
+- **MCP** — connections to services like Slack and Asana
+- **Memory** — a store the agent reads before starting and writes to when done
+- **Outcomes** — rubrics and graders that define and check what done looks like
+- **Multi-agent coordination** — coordinators delegating to specialists
 
 Events over an event stream.
 
@@ -1790,7 +1912,8 @@ Create an agent, create an environment, create a session, send events in and str
 Agent (model, system prompt, toolset) is reusable across runs; the session is a single run; events are how everything flows.
 
 ### Building with Claude Code
-The built-in Claude API skill loads automatically when Claude Code detects the TypeScript SDK, or you can invoke it with /claude-api.
+
+The built-in Claude API skill loads automatically when Claude Code detects the TypeScript SDK, or you can invoke it with `/claude-api`.
 
 ```text
 /claude-api
@@ -1804,15 +1927,17 @@ A good prompt does three things:
 3. It names the end state you expect.
 
 ## Claude Code 101
-/context - Claude's working memory
-Default changed: asking for permission, and now running auto
+
+- `/context` - Claude's working memory
+- Default changed: asking for permission, and now running auto
 
 Unlike claude.ai, claude code has direct access to your files, terminal and codebase.
 No copying and pasting code back and forth.
 
 context window, claude finds strategic ways to locate answers withing codebase without loading the entire thing into context.
 
-### How it works
+### How It Works
+
 agentic loop
 prompt, gather context, takes action, verifies results, done.
 
@@ -1828,8 +1953,8 @@ Once you reach that limit, Claude Code compacts your conversation — automatica
 
 If you want to stay on the cutting edge, the terminal is your best bet — features ship there first
 
-shift + tab to cycle to plan mode
-In plan mode, Claude can't edit files. 
+`shift + tab` to cycle to plan mode
+In plan mode, Claude can't edit files.
 Can only read and run shell commands to explore.
 
 This is the best place to course correct before any code is written.
@@ -1838,13 +1963,15 @@ When writing a plan, define success criteria and be explicit.
 
 If Claude runs into the same issues, ask it to save the solution to its CLAUDE.md file.
 
-Before committing code, run /code-reviewer
+Before committing code, run `/code-reviewer`
 
 Explore, Plan, Code, Commit workflow.
 
-### context management
-/context
+### Context Management
 
+`/context`
+
+```text
 ⛀ ⛁ ⛀ ⛀ ⛀   Opus 5.5
 ⛀ ⛀ ⛶ ⛶ ⛶   claude-opus-5-5
 ⛶ ⛶ ⛶ ⛶ ⛶   34.1k/1m tokens (3%)
@@ -1865,56 +1992,60 @@ Auto-compact window:  1m tokens
 128 MCP tools (loaded on-demand) · 3 memory files ·
 105 skills
 /context all to expand
+```
 
 Compaction: can lose details from previous conversations.
-/compact
-/autocompact
+- `/compact`
+- `/autocompact`
 
 new session with empty context
-/clear
+- `/clear`
 
 Without explicit prompts, claude ends up using more context to try and figure out what you mean.
 
-Use /compact when you're working on a specific feature and running up against the context limit but need to continue. 
+Use `/compact` when you're working on a specific feature and running up against the context limit but need to continue.
 Keeping the context relevant to your current feature is important.
 
-Use /clear when you want to start a new feature. You don't want the previous conversation to introduce bias into something new. 
+Use `/clear` when you want to start a new feature. You don't want the previous conversation to introduce bias into something new.
 
-/diff
-before and after of a change
-/rewind
-restore earlier code
+- `/diff` before and after of a change
+- `/rewind` restore earlier code
+
 One limit worth knowing: files changed by shell commands Claude ran, such as a package install, aren't rolled back
 
-/code-review is that second reviewer: it reviews the change in a clean context, with none of your session's history, and reports what it finds
+`/code-review` is that second reviewer: it reviews the change in a clean context, with none of your session's history, and reports what it finds
 
-/code-review low reports only the findings it's most confident about.
-/code-review high casts a wider net and may include findings it's less sure of.
+- `/code-review low` reports only the findings it's most confident about.
+- `/code-review high` casts a wider net and may include findings it's less sure of.
 The level you type is remembered for later reviews until you type a different one.
 
 Post code review, decide what to do with each finding. Helps to categorize:
-1. Fix now. This is a real problem, it matters, and it must be fixed.
-e.g. Fix the first finding: don't skip the empty-email test and restore the original assertion. Then run the tests and show me the output.
+1. **Fix now.** This is a real problem, it matters, and it must be fixed.
+   e.g. Fix the first finding: don't skip the empty-email test and restore the original assertion. Then run the tests and show me the output.
 
-2. Ask why. This is the pile for findings you can't quite verify or that seem off. It's possible for reviewers that are reading code changes cold to also miss things.
-e.g. You reported that isValidEmail doesn't trim spaces, but line 4 calls trim(). Check again and tell me whether the finding stands.
+2. **Ask why.** This is the pile for findings you can't quite verify or that seem off. It's possible for reviewers that are reading code changes cold to also miss things.
+   e.g. You reported that isValidEmail doesn't trim spaces, but line 4 calls trim(). Check again and tell me whether the finding stands.
 
-3. Leave it. This is a real problem but small or inconsequential. These can often be batched into a group of fixes that you'll cover in one future session.
+3. **Leave it.** This is a real problem but small or inconsequential. These can often be batched into a group of fixes that you'll cover in one future session.
 
 ### Claude MD
+
 Persistent memory about your project.
 Onboarding script for codebase.
-/init
+
+`/init`
 Will start one based on current codebase.
 
 You do share this in version control.
-Project (root)
-User (in config folder/just for you/personal preferences)
+- Project (root)
+- User (in config folder/just for you/personal preferences)
 
-Docs e.g. @docs/database.md
+Docs e.g. `@docs/database.md`
 To reference docs in CLAUDE.md
 
 Example:
+
+```markdown
  Project
 
 This is a Next.js 15 app using the App Router, Tailwind, and Drizzle ORM.
@@ -1929,102 +2060,110 @@ This is a Next.js 15 app using the App Router, Tailwind, and Drizzle ORM.
 - Prefer named exports
 - All API routes go in app/api/
 - Use server actions instead of API routes where possible
+```
 
-Start without one and run /init when codebase is ready.
+Start without one and run `/init` when codebase is ready.
 
 ### Subagents
+
 Specialized assistants that claude code can delegate tasks too.
 Each subagent runs in its own conversation window.
 Returns to main thread, intermediate work stays isolated.
 
-custom system prompt
-task description (written by parent agent)
+- custom system prompt
+- task description (written by parent agent)
 
-subagent works auto
-don't appear in main convo
-only summary
-then discarded
+- subagent works auto
+- don't appear in main convo
+- only summary
+- then discarded
 
-general purpose sub agent
-explore
-plan
-create own 
+- general purpose sub agent
+- explore
+- plan
+- create own
 
 example:
-Create a code-reviewer subagent in .claude/agents/ that reviews code for bugs and readability. Make it read-only.
 
-A subagent in .claude/agents/ works in the current project, and one in ~/.claude/agents/ works in all your projects
+> Create a code-reviewer subagent in `.claude/agents/` that reviews code for bugs and readability. Make it read-only.
 
+A subagent in `.claude/agents/` works in the current project, and one in `~/.claude/agents/` works in all your projects
+
+```text
 ❯ use the code-reviewer agent to review code examples
 The code-reviewer agent is now reviewing everything in code-examples/. I'll post its findings here when it finishes.
+```
 
 - Persistent memory lets your subagent retain memory across conversations. This is great if you're using it consistently on the same projects.
 - Preload skills into subagents by adding the skills key and listing skills by name. Note that unlike skills in your main conversation, the entire skill is loaded into context here.
 
 ### Skills
-.claude/skills
+
+`.claude/skills`
 preferences, doc format, how you like code explained
 
 ### MCP
+
 A lot of your context lives outside your codebase — in databases, productivity apps, or public repositories.
-/mcp 
-manage mcp servers
-add tool defs to context window
-even when not using them, eats into available context
+`/mcp`
+- manage mcp servers
+- add tool defs to context window
+- even when not using them, eats into available context
 
 disable servers not actively using.
 
-claude mcp add
+`claude mcp add`
 - HTTP servers are for remote services. These are hosted by the service provider and connect over the network.
 - Stdio servers are for local processes that run on your machine.
 
 ### Hooks
+
 run cmds at diff points in claude code's lifecycle
 hooks are deterministic, always run
 
-auto formatting after file edits
-blocking dangerous ops
-sending notifications when tasks are finished
-settings.json
+- auto formatting after file edits
+- blocking dangerous ops
+- sending notifications when tasks are finished
 
-PreToolUse — runs before a tool call
-PostToolUse — runs after a tool call completes
-UserPromptSubmit — runs when you submit a prompt, before Claude processes it
-Stop — runs when Claude finishes responding
-Notification — runs when Claude sends a notification
+`settings.json`
 
-[hooks reference] (https://code.claude.com/docs/en/hooks)
+- `PreToolUse` — runs before a tool call
+- `PostToolUse` — runs after a tool call completes
+- `UserPromptSubmit` — runs when you submit a prompt, before Claude processes it
+- `Stop` — runs when Claude finishes responding
+- `Notification` — runs when Claude sends a notification
 
-Exit code 0 — proceed normally.
-Exit code 2 — block the action. The stderr message gets fed back to Claude as feedback so it knows why it was blocked and can adjust.
-Any other exit code — a non-blocking error that gets shown to you but doesn't stop anything.
+[hooks reference](https://code.claude.com/docs/en/hooks)
 
-Use the CLAUDE_PROJECT_DIR environment variable in your commands to reference scripts stored in your project, so they work regardless of Claude's current working directory
+- Exit code 0 — proceed normally.
+- Exit code 2 — block the action. The stderr message gets fed back to Claude as feedback so it knows why it was blocked and can adjust.
+- Any other exit code — a non-blocking error that gets shown to you but doesn't stop anything.
+
+Use the `CLAUDE_PROJECT_DIR` environment variable in your commands to reference scripts stored in your project, so they work regardless of Claude's current working directory
 
 ## Claude Code in Action
+
 Steering long sessions.
-Scope in Plan mode
-Actually read the plan...
-Revise it
+- Scope in Plan mode
+- Actually read the plan...
+- Revise it
 
 Then steer
-/compact + add in changes you want 
-/rewind 
+- `/compact` + add in changes you want
+- `/rewind`
 
-Anything you write after the command shapes what the summary keeps. Example: /compact Focus on the --version flag implementation
+Anything you write after the command shapes what the summary keeps. Example: `/compact Focus on the --version flag implementation`
 
 more autonomous
-/goal - sets a completion condition
-e.g. /goal all tests in src/billing pass, and the type checker reports zero errors
-
-/goal clear to cancel it
-
-/loop - prompt on interval, act when state changes
-esc to stop
+- `/goal` - sets a completion condition
+  e.g. `/goal all tests in src/billing pass, and the type checker reports zero errors`
+- `/goal clear` to cancel it
+- `/loop` - prompt on interval, act when state changes
+  esc to stop
 
 worktrees
-ind file trees
-.worktreeinclude
+- ind file trees
+- `.worktreeinclude`
 
 Long sessions: refactoring across a dozen files or building out a new feature can take hours.
 
@@ -2035,28 +2174,37 @@ The evaluator only reads the transcript. So your condition has to be checkable f
 When you're running multiple agents on the same codebase, two Claude sessions fighting over the same files leads to conflicts. Each one gets its own independent file tree.
 
 Open one terminal per task:
+
+```bash
 claude --worktree scan-flow     # or: claude -w scan-flow
 claude --worktree order-flow
 claude -w                        # no name: Claude picks one
-- Each one creates .claude/worktrees/<name>/ on a new branch and starts Claude inside it.
+```
 
-### claude md that follows
+- Each one creates `.claude/worktrees/<name>/` on a new branch and starts Claude inside it.
+
+### CLAUDE.md That Follows
+
 longer it gets, the harder it is to follow
 
 never push to main
 should be in a hook instead
 
-Important
-You must 
+- Important
+- You must
+
 Raises priority but use sparingly
 
 Treat claude.md like prod code
 Can't justify a line, remove it
 
 can use imports
+
+```text
 @.claude/conventions/code-style.md
 @.claude/conventions/testing.md
 @.claude/conventions/workflow.md
+```
 
 rules:
 NO! Vague: "Follow best practices for API routes."
@@ -2067,13 +2215,15 @@ NO! Leaves it open: "Don't use default exports." Okay, but then what?
 
 YES! Closes it: "Use named exports, not default exports."
 
-### verification skills
+### Verification Skills
+
 Keep SKILL.md lean
 and reference.md more comprehensive
 
 Put scripts in the folder too. Claude executes them rather than loading their contents into context. That means a skill can carry its own tooling, like a check.sh that runs all the gates.
 
-### permission modes
+### Permission Modes
+
 - Manual reads only, without prompting. Everything else asks first.
 - Accept edits runs reads, file edits, and common file system bash commands without asking. This is for iterating on code that you review after the fact.
 - Plan researches and proposes changes without editing anything. Reads run freely, and when auto mode is available, auto's classifier reviews the commands Claude runs to explore and lets the approved ones run without a prompt.
@@ -2089,19 +2239,22 @@ auto mode classifier does not prevent bad code but blocks:
 
 Guardrails are constantly being developed.
 
-### hooks
-PreToolUse is where the real power is, because it can block a tool call before it runs. The way you talk back to Claude is by printing JSON and exiting zero. The key field is permissionDecision, and it takes one of three values:
+### Hooks
 
-allow — let the call through
-deny — stop the call
-ask — hand it back to the user to decide
-There's technically a fourth value, defer, but it only applies to non-interactive -p runs where a calling process pauses the tool and resumes it later. 
+`PreToolUse` is where the real power is, because it can block a tool call before it runs. The way you talk back to Claude is by printing JSON and exiting zero. The key field is `permissionDecision`, and it takes one of three values:
 
-### scheduled tasks and headless
+- `allow` — let the call through
+- `deny` — stop the call
+- `ask` — hand it back to the user to decide
+
+There's technically a fourth value, defer, but it only applies to non-interactive -p runs where a calling process pauses the tool and resumes it later.
+
+### Scheduled Tasks and Headless
+
 cloud scheduled tasks (formerly called routines)
 
-/schedule 
-max hourly
+`/schedule`
+- max hourly
 
 run on anthropic infra
 
@@ -2111,21 +2264,26 @@ run on anthropic infra
 
 headless mode and the Agent SDK, which run Claude Code from your own code
 
+```bash
 claude -p "summarize the changes in this diff"
+```
 
-### gh actions and code review
+### GH Actions and Code Review
+
 PR - managed code review (teams)
 
-/install-github-app
+`/install-github-app`
 
-### unsupervised runs
-tests are key
-stop hook - no test failure
+### Unsupervised Runs
+
+- tests are key
+- stop hook - no test failure
 
 subagent code-review post unsupervised run good too
 
-### plugins
-/plugin install
+### Plugins
+
+`/plugin install`
 only from sources you truly trust
 
 skills, subagents, hooks, mcp config --> plugin you can share
@@ -2133,6 +2291,7 @@ skills, subagents, hooks, mcp config --> plugin you can share
 Auto will now compact near 400k tokens instead of 1M.
 
 ## MCP
+
 Client --> Server (tools, resources, prompts), Server (tools, resources, prompts)
 
 Service providers release official MCP servers but anyone can make unofficial ones.
@@ -2143,9 +2302,9 @@ Function and tool schema is done for you.
 MCP client agnostic
 Same machine as MCP client (common) stdio
 
-can use HTTP
-websockets
-other techniques
+- can use HTTP
+- websockets
+- other techniques
 
 comm by exchanging messages
 defined in MCP spec on messages that are allowed
@@ -2155,67 +2314,73 @@ call tool request, result
 client session - connection to client server
 The client is what allows our application code to communicate with the MCP server and access its functionality.
 
-Your application uses the client to get available tools
-These tools are sent to Claude along with your question
-Claude decides to use the read_doc_contents tool
-Your application uses the client to execute that tool
-The result is returned to Claude, who then responds to you
+- Your application uses the client to get available tools
+- These tools are sent to Claude along with your question
+- Claude decides to use the `read_doc_contents` tool
+- Your application uses the client to execute that tool
+- The result is returned to Claude, who then responds to you
 
 Resources allow MCP Server to expose some data to the Client
 
 One resource for each distinct read operation
 
 ## Agent Skills
-Coding standards
-PR review feedback structure
-Commit message
+
+- Coding standards
+- PR review feedback structure
+- Commit message
 - Skill MD teaches Claude how to do something once, dynamically applied
 
 can you review this PR --> checks skill descriptions (pr-review-skill description: when reviewing PRs, do X)
 
-CLAUDE.md loads into every conversation
-Skills load on demand when they match request (only the relevant skill in context window)
+- CLAUDE.md loads into every conversation
+- Skills load on demand when they match request (only the relevant skill in context window)
 
 Work best for specialized knowledge for specific tasks
 
 same thing to claude repeatedly, that is a skill waiting to be written
 
 example:
+
+```yaml
 ---
 name: pr-review
 description: Reviews pull requests for code quality. Use when reviewing PRs or checking code changes.
 ---
+```
 
 add metadata fields
 [agent skills.io open standard](https://agentskills.io/specification)
 
 description max 1024 chars
 
+```yaml
 allowed-tools: Read, Grep, Glob, Bash
 model: haiku
+```
 
 good description:
 - what does this skill do
 - when should Claude use it
 
-2000 line text file
-essential instructions skill.md
-other detail, only when needed: references, assets, scripts
-link to supporting files See [architecture-guide.md](references/architecture-guide.md)
+- 2000 line text file
+- essential instructions skill.md
+- other detail, only when needed: references, assets, scripts
+- link to supporting files See [architecture-guide.md](references/architecture-guide.md)
 
 skill.md under 500 lines
 
 name up to 64 chars
 
-disallowed-tools:
+`disallowed-tools:`
 which removes the tools you list from the set Claude can use.
 
 likely more important now auto is default and tools don't require constant approval
 better to know the disallowed-tools!
 
-scripts/ — Executable code
-references/ — Additional documentation
-assets/ — Images, templates, or other data files
+- `scripts/` — Executable code
+- `references/` — Additional documentation
+- `assets/` — Images, templates, or other data files
 
 Scripts in your skill directory can run without loading their contents into context. The script executes and only the output consumes tokens. The key instruction to include in your SKILL.md is to tell Claude to run the script, not read it.
 
@@ -2226,24 +2391,25 @@ This is particularly useful for:
 - Operations that are more reliable as tested code than generated code
 
 ### Sharing Skills
+
 More valuable when shared across a team, organization.
 Standardising code review.
 
-commit to repo, clone, get skills auto
-plugin - extend cc with custom func, designed to be shared
-/fastapi-plugin
+- commit to repo, clone, get skills auto
+- plugin - extend cc with custom func, designed to be shared
+- `/fastapi-plugin`
 
-admins can deploy skills
-ent skills 
-override personal project, plugin skills
-mandatory standards, security requirements
+- admins can deploy skills
+- ent skills
+- override personal project, plugin skills
+- mandatory standards, security requirements
 
 sub-agents don't see skills
 have to explicitly list them
 
-Managed settings also control plugins. For example, strictKnownMarketplaces limits which marketplaces people can add and install plugins from.
+Managed settings also control plugins. For example, `strictKnownMarketplaces` limits which marketplaces people can add and install plugins from.
 
-```text
+```json
 "strictKnownMarketplaces": [
   {
     "source": "github",
@@ -2257,26 +2423,31 @@ Managed settings also control plugins. For example, strictKnownMarketplaces limi
 ```
 
 ### Troubleshooting Skills
-skill does not trigger
-does not load
-fails at runtime
+
+- skill does not trigger
+- does not load
+- fails at runtime
 
 fixes are easy
 agent skills verifier command
+
+```bash
 uv sync
 skills-ref validate
+```
 
 ## Delivery Methodology
+
 Before scoping a pilot, you need to determine if the use case produces structural change or marginal improvement. This distinction helps to decide if there is ROI in 30 days.
 
-Marginal - does the same work faster.
-Structural - the unit of work shifts, task that required a team of four and six weeks now requires 2 devs and 2 weeks.
+- Marginal - does the same work faster.
+- Structural - the unit of work shifts, task that required a team of four and six weeks now requires 2 devs and 2 weeks.
 
 mode 1 - 2 day training activation, code 101 and admin setup
 30-45 day program, pre KO, use case def, midpoint check, close with champion, results and ROI data.
 
 3 patterns -> structural gains:
-1. code modernization 
+1. code modernization
 2. new feature build
 3. code migration
 
@@ -2286,38 +2457,40 @@ four criteria = pilot worthy
 3. measurability - have to be able to measure it before the pilot even starts.
 4. dev readiness - team is willing to change workflow, not test a tool.
 
-### pilot design
+### Pilot Design
+
 Define use case precisely: Java to Spring Boot migration of the auth service module.
 Task cycles (ticket to merge) 2x cycles is usually roughly 25-30 days.
 If a new use case emerges, log it for Phase 2 and keep the scope tight.
 
 Same as POCs, success criteria must exist before the pilot starts.
-**Baseline Metric**: PR cycle time, task hours, migration velocity.
-**Target Threshold/WIN**: 25% reduction in PR cycle time.
-**Measurement Method**: how to capture data, git, JIRA, PR analytics.
-**Target Date**: by Dec 12 10am PST.
+- **Baseline Metric**: PR cycle time, task hours, migration velocity.
+- **Target Threshold/WIN**: 25% reduction in PR cycle time.
+- **Measurement Method**: how to capture data, git, JIRA, PR analytics.
+- **Target Date**: by Dec 12 10am PST.
 
-### ROI 
+
+### ROI
 
 Example:
 1. Developer Productivity:
-New feature development time, prototyping velocity, suggested code acceptance rate. 
+New feature development time, prototyping velocity, suggested code acceptance rate.
 Captured from PR analytics, JIRA, or sprint data.
 
 2. Code Quality
-First-pass review success rate, security fix velocity, code coverage changes. 
+First-pass review success rate, security fix velocity, code coverage changes.
 Captured from PR review data and static analysis tools.
 
 3. Usage & Adoption
-Daily/weekly active users, % using Claude Code after 30 days, hours in tool. 
+Daily/weekly active users, % using Claude Code after 30 days, hours in tool.
 Captured from Claude usage analytics.
 
 4. Sentiment & Culture
-Developer NPS, qualitative feedback, other-team interest. 
-Captured from short surveys (3–5 questions). 
+Developer NPS, qualitative feedback, other-team interest.
+Captured from short surveys (3–5 questions).
 
 What is the headline metric?
 Choose one from these four that most directly refelects the pilot's use case:
 e.g. For a migration pilot, this is PR cycle time.
-Convert metric to business language: 
+Convert metric to business language:
 “PR cycle time dropped 34%” becomes “engineering team can ship the equivalent of 1.4x the features in the same sprint.”
