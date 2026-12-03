@@ -2194,3 +2194,11 @@ description max 1024 chars
 allowed-tools: Read, Grep, Glob, Bash
 model: haiku
 
+good description:
+- what does this skill do
+- when should Claude use it
+
+2000 line text file
+essential instructions skill.md
+other detail, only when needed: references, assets, scripts
+link to supporting files See [architecture-guide.md](references/architecture-guide.md)

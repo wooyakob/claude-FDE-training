@@ -19,3 +19,6 @@ Brief context on why this change is needed
 - Bullet points of specific changes made
 - Group related changes together
 - Mention any files deleted or renamed
+
+## Formatting
+See [pr-formatting.md](references/pr-formatting.md)
