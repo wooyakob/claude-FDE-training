@@ -2202,3 +2202,122 @@ good description:
 essential instructions skill.md
 other detail, only when needed: references, assets, scripts
 link to supporting files See [architecture-guide.md](references/architecture-guide.md)
+
+skill.md under 500 lines
+
+name up to 64 chars
+
+disallowed-tools:
+which removes the tools you list from the set Claude can use.
+
+likely more important now auto is default and tools don't require constant approval
+better to know the disallowed-tools!
+
+scripts/ — Executable code
+references/ — Additional documentation
+assets/ — Images, templates, or other data files
+
+Scripts in your skill directory can run without loading their contents into context. The script executes and only the output consumes tokens. The key instruction to include in your SKILL.md is to tell Claude to run the script, not read it.
+
+This is particularly useful for:
+
+- Environment validation
+- Data transformations that need to be consistent
+- Operations that are more reliable as tested code than generated code
+
+### Sharing Skills
+More valuable when shared across a team, organization.
+Standardising code review.
+
+commit to repo, clone, get skills auto
+plugin - extend cc with custom func, designed to be shared
+/fastapi-plugin
+
+admins can deploy skills
+ent skills 
+override personal project, plugin skills
+mandatory standards, security requirements
+
+sub-agents don't see skills
+have to explicitly list them
+
+Managed settings also control plugins. For example, strictKnownMarketplaces limits which marketplaces people can add and install plugins from.
+
+```text
+"strictKnownMarketplaces": [
+  {
+    "source": "github",
+    "repo": "acme-corp/approved-plugins"
+  },
+  {
+    "source": "url",
+    "url": "https://plugins.example.com/marketplace.json"
+  }
+]
+```
+
+### Troubleshooting Skills
+skill does not trigger
+does not load
+fails at runtime
+
+fixes are easy
+agent skills verifier command
+uv sync
+skills-ref validate
+
+## Delivery Methodology
+Before scoping a pilot, you need to determine if the use case produces structural change or marginal improvement. This distinction helps to decide if there is ROI in 30 days.
+
+Marginal - does the same work faster.
+Structural - the unit of work shifts, task that required a team of four and six weeks now requires 2 devs and 2 weeks.
+
+mode 1 - 2 day training activation, code 101 and admin setup
+30-45 day program, pre KO, use case def, midpoint check, close with champion, results and ROI data.
+
+3 patterns -> structural gains:
+1. code modernization 
+2. new feature build
+3. code migration
+
+four criteria = pilot worthy
+1. volume - task frequency enough for meaningful data in 30 days.
+2. complexity - if it takes a senior engineer three weeks, there's a structural gain opp.
+3. measurability - have to be able to measure it before the pilot even starts.
+4. dev readiness - team is willing to change workflow, not test a tool.
+
+### pilot design
+Define use case precisely: Java to Spring Boot migration of the auth service module.
+Task cycles (ticket to merge) 2x cycles is usually roughly 25-30 days.
+If a new use case emerges, log it for Phase 2 and keep the scope tight.
+
+Same as POCs, success criteria must exist before the pilot starts.
+**Baseline Metric**: PR cycle time, task hours, migration velocity.
+**Target Threshold/WIN**: 25% reduction in PR cycle time.
+**Measurement Method**: how to capture data, git, JIRA, PR analytics.
+**Target Date**: by Dec 12 10am PST.
+
+### ROI 
+
+Example:
+1. Developer Productivity:
+New feature development time, prototyping velocity, suggested code acceptance rate. 
+Captured from PR analytics, JIRA, or sprint data.
+
+2. Code Quality
+First-pass review success rate, security fix velocity, code coverage changes. 
+Captured from PR review data and static analysis tools.
+
+3. Usage & Adoption
+Daily/weekly active users, % using Claude Code after 30 days, hours in tool. 
+Captured from Claude usage analytics.
+
+4. Sentiment & Culture
+Developer NPS, qualitative feedback, other-team interest. 
+Captured from short surveys (3–5 questions). 
+
+What is the headline metric?
+Choose one from these four that most directly refelects the pilot's use case:
+e.g. For a migration pilot, this is PR cycle time.
+Convert metric to business language: 
+“PR cycle time dropped 34%” becomes “engineering team can ship the equivalent of 1.4x the features in the same sprint.”
